@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorModes } from './tokens';
+import { colorModes, shadow } from './tokens';
 import { buildTheme } from './theme';
 
 describe('buildTheme', () => {
@@ -66,6 +66,16 @@ describe('buildTheme', () => {
     });
     const baseline = theme.components?.MuiCssBaseline?.styleOverrides;
     expect(baseline).toHaveProperty('@media (prefers-reduced-motion: reduce)');
+  });
+
+  it('aplica sombra e hover da sidebar do modo', () => {
+    const dark = buildTheme('dark');
+    expect(dark.nexora.shadow.card).toBe(shadow.dark.card);
+    expect(dark.nexora.overlay.sidebarHover).toBe(colorModes.dark.sidebarHover);
+    const light = buildTheme('light');
+    expect(light.nexora.shadow.card).toBe(shadow.light.card);
+    expect(light.nexora.shadow.popover).toBe(shadow.light.popover);
+    expect(light.nexora.overlay.sidebarHover).toBe(colorModes.light.sidebarHover);
   });
 
   it.each(['light', 'dark'] as const)(

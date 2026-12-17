@@ -56,11 +56,14 @@ function scrollbarSurface(thumb: string, thumbHover: string): Record<string, unk
   };
 }
 
-function nexoraTheme(): Theme['nexora'] {
+function nexoraTheme(mode: ColorModeName): Theme['nexora'] {
   return {
     radius,
-    shadow,
-    overlay,
+    shadow: shadow[mode],
+    overlay: {
+      sidebarHover: colorModes[mode].sidebarHover,
+      ...overlay,
+    },
     displayFamily: typography.displayFamily,
     letterSpacing: typography.letterSpacing,
     numeric: typography.numeric,
@@ -117,7 +120,7 @@ export function buildTheme(mode: ColorModeName): Theme {
     },
     shape: { borderRadius: radius.md },
     spacing,
-    nexora: nexoraTheme(),
+    nexora: nexoraTheme(mode),
     typography: {
       fontFamily: typography.fontFamily,
       fontSize: typography.sizes.sm,

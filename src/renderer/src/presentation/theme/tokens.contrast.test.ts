@@ -20,13 +20,20 @@ function contrast(foreground: string, background: string): number {
 }
 
 function textPairs(colors: ColorTokens): readonly (readonly [string, string, string])[] {
-  const surfaces = ['page', 'card'] as const;
+  const surfaces = ['page', 'card', 'sunken'] as const;
   const inks = ['ink', 'inkMuted', 'inkSubtle'] as const;
   const pairs: (readonly [string, string, string])[] = [];
   for (const surface of surfaces) {
     for (const ink of inks) {
       pairs.push([`${ink} sobre ${surface}`, colors[ink], colors[surface]]);
     }
+  }
+  const semantics = ['success', 'warning', 'danger', 'info'] as const;
+  for (const name of semantics) {
+    pairs.push(
+      [`${name} sobre o fundo suave`, colors[name].fg, colors[name].bg],
+      [`${name} sobre card`, colors[name].fg, colors.card],
+    );
   }
   pairs.push(
     ['onBrand sobre brand', colors.onBrand, colors.brand],
@@ -35,10 +42,10 @@ function textPairs(colors: ColorTokens): readonly (readonly [string, string, str
     ['onSidebarActive sobre sidebarActive', colors.onSidebarActive, colors.sidebarActive],
     ['onPrimary sobre primary', colors.onPrimary, colors.primary],
     ['onAmber sobre amber', colors.onAmber, colors.amber],
-    ['success', colors.success.fg, colors.success.bg],
-    ['warning', colors.warning.fg, colors.warning.bg],
-    ['danger', colors.danger.fg, colors.danger.bg],
-    ['info', colors.info.fg, colors.info.bg],
+    ['primary sobre page', colors.primary, colors.page],
+    ['primary sobre card', colors.primary, colors.card],
+    ['primary sobre primarySoft', colors.primary, colors.primarySoft],
+    ['ink sobre primarySoft', colors.ink, colors.primarySoft],
     ['work', colors.domain.work.fg, colors.domain.work.bg],
     ['restFixed', colors.domain.restFixed.fg, colors.domain.restFixed.bg],
     ['restRotating', colors.domain.restRotating.fg, colors.domain.restRotating.bg],

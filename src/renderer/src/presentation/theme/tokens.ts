@@ -29,6 +29,7 @@ export interface ColorTokens {
   readonly brand: string;
   readonly onBrand: string;
   readonly sidebar: string;
+  readonly sidebarHover: string;
   readonly onSidebar: string;
   readonly onSidebarMuted: string;
   readonly sidebarActive: string;
@@ -72,6 +73,7 @@ export const colorModes = {
     brand: '#17305a',
     onBrand: '#ffffff',
     sidebar: '#17305a',
+    sidebarHover: '#ffffff1f',
     onSidebar: '#ffffff',
     onSidebarMuted: '#b9c6e4',
     sidebarActive: '#ffffff',
@@ -113,10 +115,11 @@ export const colorModes = {
     brand: '#3b5ea8',
     onBrand: '#ffffff',
     sidebar: '#101c38',
-    onSidebar: '#ffffff',
+    sidebarHover: '#ffffff14',
+    onSidebar: windowChrome.dark.symbolColor,
     onSidebarMuted: '#a9b4ca',
     sidebarActive: '#e6ecfb',
-    onSidebarActive: '#101c38',
+    onSidebarActive: '#17305a',
     primary: '#8fa8f5',
     primaryHover: '#b0c1fa',
     primarySoft: '#1b2a55',
@@ -168,27 +171,77 @@ export const radius = {
 } as const;
 
 export const typography = {
-  fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
-  displayFamily: "'Manrope', 'Inter', system-ui, sans-serif",
+  fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+  displayFamily: '"Manrope", "Inter", system-ui, sans-serif',
   sizes: { xs: 12, sm: 14, md: 16, lg: 20, xl: 24, xxl: 32, overline: 11, eyebrow: 10 },
   lineHeight: { text: 20 },
   weight: { title: 700, kpi: 800 },
   letterSpacing: { wordmark: '0.04em', eyebrow: '0.14em' },
   numeric: 'tabular-nums',
+  scale: {
+    display: {
+      family: 'display',
+      fontSize: 32,
+      lineHeight: 40,
+      fontWeight: 800,
+      letterSpacing: '-0.02em',
+    },
+    h1: {
+      family: 'display',
+      fontSize: 24,
+      lineHeight: 32,
+      fontWeight: 700,
+      letterSpacing: '-0.01em',
+    },
+    h2: { family: 'display', fontSize: 20, lineHeight: 28, fontWeight: 700 },
+    h3: { family: 'sans', fontSize: 16, lineHeight: 24, fontWeight: 600 },
+    body: { family: 'sans', fontSize: 14, lineHeight: 20, fontWeight: 400 },
+    bodyStrong: { family: 'sans', fontSize: 14, lineHeight: 20, fontWeight: 600 },
+    caption: { family: 'sans', fontSize: 12, lineHeight: 16, fontWeight: 400 },
+    overline: {
+      family: 'sans',
+      fontSize: 11,
+      lineHeight: 16,
+      fontWeight: 600,
+      letterSpacing: '0.08em',
+    },
+    kpi: {
+      family: 'display',
+      fontSize: 32,
+      lineHeight: 36,
+      fontWeight: 800,
+      letterSpacing: '-0.02em',
+      fontVariantNumeric: 'tabular-nums',
+    },
+    kpiSm: { family: 'display', fontSize: 20, lineHeight: 24, fontWeight: 700 },
+  },
 } as const;
 
-/** Sombras. O rgba fica no token, nunca no componente. */
-export const shadow = {
-  card: '0 1px 3px rgba(20, 33, 61, 0.06), 0 8px 24px rgba(20, 33, 61, 0.05)',
-  popover: '0 8px 24px rgba(20, 33, 61, 0.12)',
+/**
+ * Card e popover vêm do design, um par por modo.
+ * Login, saudação e pílula não estão no arquivo e se repetem nos dois.
+ */
+const appShadow = {
   login: '0 18px 50px rgba(20, 33, 61, 0.28)',
   greeting: '0 10px 28px rgba(23, 48, 90, 0.3)',
   pill: '0 1px 3px rgba(20, 33, 61, 0.06)',
 } as const;
 
-/** Velaturas sobre superfície de marca. */
+export const shadow = {
+  light: {
+    card: '0 1px 2px #14213d0f, 0 4px 12px #14213d0a',
+    popover: '0 8px 24px #14213d26',
+    ...appShadow,
+  },
+  dark: {
+    card: '0 1px 2px #00000066',
+    popover: '0 8px 24px #00000099',
+    ...appShadow,
+  },
+} as const;
+
+/** Velaturas sobre superfície de marca. O hover da sidebar vive em `colorModes`. */
 export const overlay = {
-  sidebarHover: 'rgba(255, 255, 255, 0.12)',
   sidebarLine: 'rgba(255, 255, 255, 0.18)',
   onBrandMuted: 'rgba(255, 255, 255, 0.85)',
   onBrandSoft: 'rgba(255, 255, 255, 0.9)',
