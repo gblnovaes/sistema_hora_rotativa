@@ -1,9 +1,21 @@
 import { addDays, fromIsoDate } from '@domain/scheduling/CalendarWeek';
+import { WEEK_DAYS, type WeekDay } from '@domain/scheduling/WeekDay';
+import { DAY_LABEL } from './scheduleLabels';
 
 function dayMonth(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
   return `${day}/${month}`;
+}
+
+/** Cabeçalho da coluna na grade: `Seg, 09/11`. */
+export function scheduleDayHeaderLabel(day: WeekDay, weekStartDate: string): string {
+  if (weekStartDate === '') {
+    return DAY_LABEL[day];
+  }
+  const offset = WEEK_DAYS.indexOf(day);
+  const date = addDays(fromIsoDate(weekStartDate), offset);
+  return `${DAY_LABEL[day]}, ${dayMonth(date)}`;
 }
 
 /** Intervalo da semana (Seg–Dom), como `09/11 – 15/11`. */

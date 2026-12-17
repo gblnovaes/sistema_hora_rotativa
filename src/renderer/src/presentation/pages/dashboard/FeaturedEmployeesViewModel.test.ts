@@ -173,8 +173,8 @@ describe('FeaturedEmployeesViewModel', () => {
       department: 'Vazio',
       departmentEmpty: true,
       shift: '—',
-      restSummary: 'Dom + 1 rotativa',
-      restChips: ['Dom', '1 rotativa'],
+      restSummary: 'Dom + Folga',
+      restChips: ['Dom', 'Folga'],
     });
     expect(vm.store.getState().pageRows[2]).toMatchObject({
       name: 'José Almeida',

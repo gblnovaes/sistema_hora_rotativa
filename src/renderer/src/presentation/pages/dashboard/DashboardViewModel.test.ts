@@ -75,8 +75,8 @@ describe('DashboardViewModel', () => {
     expect(data?.summary.startsWith('São 3 colaboradores em 2 unidades.')).toBe(true);
     expect(data?.employees).toEqual([
       { registration: '1', name: 'Ana', unit: 'Administrativo', restDays: 'Sáb + Dom fixas' },
-      { registration: '2', name: 'Bia', unit: 'Mooca', restDays: 'Dom + 1 rotativa' },
-      { registration: '3', name: 'Caio', unit: 'Mooca', restDays: 'Dom + 1 rotativa' },
+      { registration: '2', name: 'Bia', unit: 'Mooca', restDays: 'Dom + Folga' },
+      { registration: '3', name: 'Caio', unit: 'Mooca', restDays: 'Dom + Folga' },
     ]);
     expect(data?.coverageRings[0]).toEqual({ label: 'Segunda', percent: 96 });
     expect(vm.store.getState().loading).toBe(false);

@@ -247,6 +247,7 @@ export function WeeklySchedulePage(): JSX.Element {
         ) : visibleRows.length === 0 ? null : (
           <WeekGrid
             rows={visibleRows}
+            startDate={selected?.startDate ?? ''}
             {...(imported
               ? {}
               : {

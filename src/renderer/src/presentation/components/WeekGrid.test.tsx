@@ -11,7 +11,7 @@ const ROWS: readonly WeekGridRow[] = [
     name: 'Ana',
     cells: [
       { key: 'mon', text: '8h24', kind: 'work', ariaLabel: 'Ana, segunda: trabalho' },
-      { key: 'tue', text: 'Rotativa', kind: 'restRotating', ariaLabel: 'Ana, terça: rotativa' },
+      { key: 'tue', text: 'Folga', kind: 'restRotating', ariaLabel: 'Ana, terça: folga' },
     ],
   },
   {
@@ -37,7 +37,7 @@ describe('WeekGrid', () => {
     expect(screen.getByRole('gridcell', { name: 'Ana, segunda: trabalho' })).toHaveTextContent(
       '8h24',
     );
-    expect(screen.getByRole('gridcell', { name: 'Ana, terça: rotativa' })).toHaveAttribute(
+    expect(screen.getByRole('gridcell', { name: 'Ana, terça: folga' })).toHaveAttribute(
       'data-kind',
       'restRotating',
     );
@@ -49,7 +49,7 @@ describe('WeekGrid', () => {
   it('move o foco com as setas', () => {
     renderWithTheme(<WeekGrid rows={ROWS} dayLabels={['Seg', 'Ter']} />);
     const first = screen.getByRole('gridcell', { name: 'Ana, segunda: trabalho' });
-    const right = screen.getByRole('gridcell', { name: 'Ana, terça: rotativa' });
+    const right = screen.getByRole('gridcell', { name: 'Ana, terça: folga' });
     const below = screen.getByRole('gridcell', { name: 'Bia, segunda: folga' });
     first.focus();
     fireEvent.keyDown(first, { key: 'ArrowRight' });
@@ -66,7 +66,7 @@ describe('WeekGrid', () => {
 
   it('traceja em âmbar só a folga rotativa', () => {
     renderWithTheme(<WeekGrid rows={ROWS} dayLabels={['Seg', 'Ter']} />);
-    expect(screen.getByRole('gridcell', { name: 'Ana, terça: rotativa' })).toHaveStyle({
+    expect(screen.getByRole('gridcell', { name: 'Ana, terça: folga' })).toHaveStyle({
       borderTopStyle: 'dashed',
       borderTopColor: colorModes.light.amber,
     });

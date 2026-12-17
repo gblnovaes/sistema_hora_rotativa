@@ -17,10 +17,10 @@ export function restSummary(unitId: string): string {
   }
   const policy = policyOf(unitId);
   const fixed = policy.fixedRestDays.length === 2 ? 'Sáb + Dom' : 'Dom';
-  return policy.rotatingRestCount > 0 ? `${fixed} + 1 rotativa` : `${fixed} fixas`;
+  return policy.rotatingRestCount > 0 ? `${fixed} + Folga` : `${fixed} fixas`;
 }
 
-/** Pedaços do resumo, um chip por folga fixa e, quando houver, a rotativa. */
+/** Pedaços do resumo, um chip por folga fixa e, quando houver, a folga móvel da unidade. */
 export function restChips(unitId: string): readonly string[] {
   const summary = restSummary(unitId);
   if (summary === 'Regra ainda não definida') {
@@ -29,7 +29,7 @@ export function restChips(unitId: string): readonly string[] {
   return summary.replace(/ fixas$/, '').split(' + ');
 }
 
-/** O dia entra no filtro quando é folga fixa da unidade. A rotativa ainda não tem dia. */
+/** O dia entra no filtro quando é folga fixa da unidade. A folga móvel ainda não tem dia. */
 export function restsOn(unitId: string, day: WeekDay): boolean {
   if (!isKnownUnit(unitId) || !hasSchedulePolicy(unitId)) {
     return false;
