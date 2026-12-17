@@ -1,11 +1,12 @@
 import { Box, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { DayAssignment } from '@domain/scheduling/DayAssignment';
 import type { WeekDay } from '@domain/scheduling/WeekDay';
 import { departmentOf } from '@presentation/employees/employeeDirectory';
 import { useUnitCatalog } from '@presentation/units/useUnitCatalog';
 import { SchedulePagination } from './SchedulePagination';
 import type { ScheduleCell, ScheduleRow } from './scheduleGateway';
-import { assignmentMeta, DAY_LABEL, unitDisplayName } from './scheduleLabels';
+import { assignmentKind, assignmentMeta, DAY_LABEL, unitDisplayName } from './scheduleLabels';
 import { useSchedulePage } from './useSchedulePage';
 
 interface WeekGridProps {
@@ -82,7 +83,9 @@ function AssignmentCell({
   readonly movable: boolean;
   readonly onMoveRest: ((registration: string, day: WeekDay) => void) | undefined;
 }): JSX.Element {
+  const theme = useTheme();
   const meta = assignmentMeta(cell.assignment);
+  const swatch = theme.palette.domain[assignmentKind(cell.assignment)];
   const canMove = movable && cell.assignment === DayAssignment.Work && onMoveRest !== undefined;
   const label = `${name}, ${DAY_LABEL[cell.day]}: ${meta.label}`;
   const sx = {
@@ -92,12 +95,12 @@ function AssignmentCell({
     minWidth: 72,
     px: 1,
     py: 0.5,
-    borderRadius: 1,
-    fontSize: 12,
+    borderRadius: `${theme.nexora.radius.xs}px`,
+    fontSize: theme.typography.fontSize,
     fontWeight: 600,
     lineHeight: 1.4,
-    bgcolor: meta.background,
-    color: meta.color,
+    bgcolor: swatch.bg,
+    color: swatch.fg,
   } as const;
 
   return (

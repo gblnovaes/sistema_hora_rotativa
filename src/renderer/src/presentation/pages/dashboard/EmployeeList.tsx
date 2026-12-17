@@ -1,5 +1,4 @@
 import { Avatar, Box, Chip, Stack, Typography } from '@mui/material';
-import { palette } from '@presentation/theme/tokens';
 import type { EmployeeSummary } from './dashboardViewData';
 
 function initials(name: string): string {
@@ -21,8 +20,8 @@ export function EmployeeList({ employees }: EmployeeListProps): JSX.Element {
         <Box key={employee.registration} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Avatar
             sx={{
-              bgcolor: palette.primary.light,
-              color: palette.primary.dark,
+              bgcolor: 'primary.light',
+              color: 'primary.dark',
               fontSize: 13,
               fontWeight: 600,
             }}
@@ -40,7 +39,11 @@ export function EmployeeList({ employees }: EmployeeListProps): JSX.Element {
           <Chip
             label={employee.unit}
             size="small"
-            sx={{ fontSize: 10, fontWeight: 600, bgcolor: palette.neutral[100] }}
+            sx={(theme) => ({
+              fontSize: theme.nexora.eyebrow,
+              fontWeight: 600,
+              bgcolor: 'surface.sunken',
+            })}
           />
         </Box>
       ))}

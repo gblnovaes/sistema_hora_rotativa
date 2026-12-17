@@ -1,6 +1,5 @@
 import { Box, Stack, Typography } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import { palette } from '@presentation/theme/tokens';
 import type { PendingItem } from './dashboardViewData';
 
 interface PendingPanelProps {
@@ -17,11 +16,11 @@ export function PendingPanel({ items }: PendingPanelProps): JSX.Element {
             sx={{
               width: 36,
               height: 36,
-              borderRadius: 2,
+              borderRadius: (theme) => `${theme.nexora.radius.sm}px`,
               display: 'grid',
               placeItems: 'center',
-              bgcolor: palette.neutral[100],
-              color: palette.semantic.warning,
+              bgcolor: 'surface.sunken',
+              color: 'warning.main',
               flexShrink: 0,
             }}
           >

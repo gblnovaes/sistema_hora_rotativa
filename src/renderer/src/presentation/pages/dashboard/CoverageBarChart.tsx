@@ -1,5 +1,4 @@
 import { Box, Typography } from '@mui/material';
-import { palette } from '@presentation/theme/tokens';
 import type { CoverageBar } from './dashboardViewData';
 
 const CHART_HEIGHT = 128;
@@ -28,15 +27,15 @@ export function CoverageBarChart({ bars }: CoverageBarChartProps): JSX.Element {
               {bar.working}
             </Typography>
             <Box
-              sx={{
+              sx={(theme) => ({
                 width: '100%',
                 maxWidth: 34,
                 height,
-                borderRadius: 1.5,
-                background: `linear-gradient(180deg, ${palette.chart.gradientTop} 0%, ${palette.chart.gradientBottom} 100%)`,
-                outline: bar.highlight ? `3px solid ${palette.primary.light}` : 'none',
+                borderRadius: `${theme.nexora.radius.sm}px`,
+                background: `linear-gradient(180deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                outline: bar.highlight ? `3px solid ${theme.palette.primary.light}` : 'none',
                 outlineOffset: 2,
-              }}
+              })}
             />
             <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{bar.day}</Typography>
           </Box>

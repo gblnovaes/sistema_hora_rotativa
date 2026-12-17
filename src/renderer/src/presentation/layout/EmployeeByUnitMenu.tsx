@@ -12,8 +12,6 @@ import { unitName } from '@presentation/schedule/scheduleLabels';
 import { employeeMenuOptions, filterEmployeeMenu, selectionAfterUnitChange } from './employeeMenu';
 import { employeeSelection, selectEmployee, selectUnit } from './employeeSelection';
 
-const PILL_SHADOW = '0 1px 3px rgba(34,43,69,0.06)';
-
 function Pill({
   children,
   sx,
@@ -28,10 +26,10 @@ function Pill({
         alignItems: 'center',
         gap: 1,
         bgcolor: 'background.paper',
-        borderRadius: 999,
+        borderRadius: (theme) => `${theme.nexora.radius.pill}px`,
         px: 2,
         py: 0.75,
-        boxShadow: PILL_SHADOW,
+        boxShadow: (theme) => theme.nexora.shadow.pill,
         ...sx,
       }}
     >
@@ -186,9 +184,9 @@ export function EmployeeByUnitMenu(): JSX.Element {
             paper: {
               sx: {
                 minWidth: 320,
-                borderRadius: 2,
+                borderRadius: (theme) => `${theme.nexora.radius.md}px`,
                 mt: 1,
-                boxShadow: '0 8px 24px rgba(34,43,69,0.12)',
+                boxShadow: (theme) => theme.nexora.shadow.popover,
               },
             },
           }}

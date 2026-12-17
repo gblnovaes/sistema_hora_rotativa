@@ -25,7 +25,6 @@ import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import { IconButton } from '@mui/material';
-import { palette } from '@presentation/theme/tokens';
 import { roleLabel, type SessionUser } from '@presentation/auth/account';
 import { initials } from '@presentation/auth/displayName';
 import { EmployeeByUnitMenu } from './EmployeeByUnitMenu';
@@ -114,16 +113,18 @@ interface SidebarProps {
 }
 
 function navItemSx(active: boolean): SxProps<Theme> {
-  return {
-    borderRadius: 2,
+  return (theme) => ({
+    borderRadius: `${theme.nexora.radius.sm}px`,
     mb: 0.5,
     flex: '0 0 auto',
-    color: active ? palette.brand.activePillText : palette.brand.onSidebarMuted,
-    bgcolor: active ? '#ffffff' : 'transparent',
-    '&.Mui-selected': { bgcolor: '#ffffff' },
-    '&.Mui-selected:hover': { bgcolor: '#ffffff' },
-    '&:hover': { bgcolor: active ? '#ffffff' : 'rgba(255,255,255,0.12)' },
-  } as const;
+    color: active ? theme.palette.brand.onSidebarActive : theme.palette.brand.onSidebarMuted,
+    bgcolor: active ? theme.palette.brand.sidebarActive : 'transparent',
+    '&.Mui-selected': { bgcolor: theme.palette.brand.sidebarActive },
+    '&.Mui-selected:hover': { bgcolor: theme.palette.brand.sidebarActive },
+    '&:hover': {
+      bgcolor: active ? theme.palette.brand.sidebarActive : theme.nexora.overlay.sidebarHover,
+    },
+  });
 }
 
 function Sidebar({
@@ -153,8 +154,8 @@ function Sidebar({
         top: 0,
         height: '100vh',
         overflow: 'hidden',
-        bgcolor: palette.brand.sidebar,
-        color: palette.brand.onSidebar,
+        bgcolor: (theme) => theme.palette.brand.sidebar,
+        color: (theme) => theme.palette.brand.onSidebar,
         display: 'flex',
         flexDirection: 'column',
         p: 2,
@@ -165,9 +166,9 @@ function Sidebar({
           sx={{
             width: 30,
             height: 30,
-            borderRadius: 1.5,
-            bgcolor: '#ffffff',
-            color: palette.primary.dark,
+            borderRadius: (theme) => `${theme.nexora.radius.sm}px`,
+            bgcolor: (theme) => theme.palette.brand.sidebarActive,
+            color: (theme) => theme.palette.brand.onSidebarActive,
             display: 'grid',
             placeItems: 'center',
             fontWeight: 800,
@@ -202,7 +203,7 @@ function Sidebar({
         sx={{
           mt: 1,
           pt: 1,
-          borderTop: '1px solid rgba(255,255,255,0.18)',
+          borderTop: (theme) => `1px solid ${theme.nexora.overlay.sidebarLine}`,
         }}
       >
         <ListItemButton sx={navItemSx(false)} onClick={onLogout} aria-label="Sair da conta">
@@ -251,8 +252,8 @@ function Topbar({ mode, onToggleMode, user }: TopbarProps): JSX.Element {
           sx={{
             width: 34,
             height: 34,
-            bgcolor: palette.primary.light,
-            color: palette.primary.dark,
+            bgcolor: (theme) => theme.palette.primary.light,
+            color: (theme) => theme.palette.primary.dark,
             fontSize: 14,
           }}
         >

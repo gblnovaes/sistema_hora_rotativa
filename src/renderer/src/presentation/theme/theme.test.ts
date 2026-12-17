@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { colorModes } from './tokens';
+import { buildTheme } from './theme';
+
+describe('buildTheme', () => {
+  it('mapeia a paleta clara', () => {
+    const theme = buildTheme('light');
+    const colors = colorModes.light;
+    expect(theme.palette.mode).toBe('light');
+    expect(theme.palette.primary.main).toBe(colors.primary);
+    expect(theme.palette.primary.dark).toBe(colors.primaryHover);
+    expect(theme.palette.primary.light).toBe(colors.primarySoft);
+    expect(theme.palette.primary.contrastText).toBe(colors.onPrimary);
+    expect(theme.palette.success.main).toBe(colors.success.fg);
+    expect(theme.palette.success.light).toBe(colors.success.bg);
+    expect(theme.palette.warning.main).toBe(colors.warning.fg);
+    expect(theme.palette.error.main).toBe(colors.danger.fg);
+    expect(theme.palette.error.light).toBe(colors.danger.bg);
+    expect(theme.palette.info.main).toBe(colors.info.fg);
+    expect(theme.palette.background.default).toBe(colors.page);
+    expect(theme.palette.background.paper).toBe(colors.card);
+    expect(theme.palette.text.primary).toBe(colors.ink);
+    expect(theme.palette.text.secondary).toBe(colors.inkMuted);
+    expect(theme.palette.brand.sidebar).toBe(colors.sidebar);
+    expect(theme.palette.domain.work.bg).toBe(colors.domain.work.bg);
+    expect(theme.palette.heat[4]).toBe(colors.heat[4]);
+    expect(theme.palette.focusRing).toBe(colors.focusRing);
+    expect(theme.shape.borderRadius).toBe(14);
+    expect(theme.typography.h2?.fontFamily).toBe(theme.nexora.displayFamily);
+    expect(theme.typography.h2?.fontWeight).toBe(700);
+  });
+
+  it('mapeia a paleta escura', () => {
+    const theme = buildTheme('dark');
+    const colors = colorModes.dark;
+    expect(theme.palette.mode).toBe('dark');
+    expect(theme.palette.primary.main).toBe(colors.primary);
+    expect(theme.palette.primary.contrastText).toBe(colors.onPrimary);
+    expect(theme.palette.background.default).toBe(colors.page);
+    expect(theme.palette.background.paper).toBe(colors.card);
+    expect(theme.palette.text.primary).toBe(colors.ink);
+    expect(theme.palette.brand.sidebar).toBe(colors.sidebar);
+    expect(theme.palette.brand.onSidebarActive).toBe(colors.onSidebarActive);
+    expect(theme.palette.domain.restRotating.fg).toBe(colors.domain.restRotating.fg);
+    expect(theme.palette.heat[1]).toBe(colors.heat[1]);
+  });
+
+  it('estiliza botão, campo, cartão e foco visível', () => {
+    const theme = buildTheme('light');
+    const button = theme.components?.MuiButton?.styleOverrides?.root;
+    expect(button).toMatchObject({
+      textTransform: 'none',
+      borderRadius: 8,
+      minHeight: 40,
+    });
+    const field = theme.components?.MuiOutlinedInput?.styleOverrides?.root;
+    expect(field).toMatchObject({ borderRadius: 8 });
+    const paper = theme.components?.MuiPaper?.styleOverrides?.root;
+    expect(paper).toMatchObject({ borderRadius: 14 });
+    const focus = theme.components?.MuiButtonBase?.styleOverrides?.root;
+    expect(focus).toMatchObject({
+      '&:focus-visible, &.Mui-focusVisible': {
+        outline: `2px solid ${colorModes.light.focusRing}`,
+        outlineOffset: 2,
+      },
+    });
+    const baseline = theme.components?.MuiCssBaseline?.styleOverrides;
+    expect(baseline).toHaveProperty('@media (prefers-reduced-motion: reduce)');
+  });
+});

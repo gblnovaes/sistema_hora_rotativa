@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { Alert, Box, MenuItem, Stack, TextField, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { useTheme, type Theme } from '@mui/material/styles';
 import { WEEK_DAYS, WeekDay } from '@domain/scheduling/WeekDay';
 import { SectionHeader } from '@presentation/components/SectionHeader';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
@@ -9,12 +9,27 @@ import { LocalStorageEmployeeDirectory } from '@presentation/employees/LocalStor
 import { LocalStorageCoverageSettings } from '@presentation/rules/LocalStorageCoverageSettings';
 import { DAY_LABEL, unitDisplayName } from '@presentation/schedule/scheduleLabels';
 import { useUnitCatalog } from '@presentation/units/useUnitCatalog';
-import { palette } from '@presentation/theme/tokens';
 import { LocalBalanceGateway } from './LocalBalanceGateway';
 import { BalanceViewModel } from './BalanceViewModel';
 
 const WEEK_OPTIONS = [4, 12, 24] as const;
 const HEAT_DAYS = WEEK_DAYS.filter((day) => day !== WeekDay.Sunday);
+
+function heatFill(
+  theme: Theme,
+  count: number,
+  peak: number,
+): { readonly bgcolor: string; readonly color: string } {
+  if (count === 0 || peak === 0) {
+    return { bgcolor: theme.palette.surface.sunken, color: theme.palette.text.primary };
+  }
+  const level = Math.min(4, Math.max(1, Math.ceil((count / peak) * 4)));
+  const step = level as 1 | 2 | 3 | 4;
+  return {
+    bgcolor: theme.palette.heat[step],
+    color: step === 4 ? theme.palette.primary.contrastText : theme.palette.text.primary,
+  };
+}
 
 function peakOf(rows: readonly { readonly counts: Readonly<Record<WeekDay, number>> }[]): number {
   let peak = 0;
@@ -48,6 +63,7 @@ export function BalancePage(): JSX.Element {
   const loading = useStore(viewModel.store, (state) => state.loading);
   const error = useStore(viewModel.store, (state) => state.error);
   const catalog = useUnitCatalog();
+  const theme = useTheme();
   const peak = peakOf(rows);
 
   return (
@@ -125,7 +141,7 @@ export function BalancePage(): JSX.Element {
                     </td>
                     {HEAT_DAYS.map((day) => {
                       const count = row.counts[day];
-                      const strength = peak === 0 ? 0 : count / peak;
+                      const fill = heatFill(theme, count, peak);
                       return (
                         <td key={day}>
                           <Box
@@ -133,13 +149,10 @@ export function BalancePage(): JSX.Element {
                             sx={{
                               minWidth: 44,
                               py: 1,
-                              borderRadius: 1,
+                              borderRadius: `${theme.nexora.radius.xs}px`,
                               fontWeight: 700,
-                              bgcolor:
-                                count === 0
-                                  ? palette.neutral[100]
-                                  : alpha(palette.domain.rotatingRest, 0.25 + strength * 0.75),
-                              color: palette.neutral[900],
+                              bgcolor: fill.bgcolor,
+                              color: fill.color,
                             }}
                           >
                             {count}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useStore } from 'zustand';
 import { Alert, Box, Button, TextField, Typography } from '@mui/material';
-import { palette } from '@presentation/theme/tokens';
 import type { AuthViewModel } from './AuthViewModel';
 import { PasswordField } from './PasswordField';
 
@@ -29,7 +28,7 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
         placeItems: 'center',
         px: 2,
         py: 4,
-        bgcolor: palette.brand.sidebar,
+        bgcolor: (theme) => theme.palette.brand.sidebar,
       }}
     >
       <Box
@@ -44,15 +43,16 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
           borderRadius: 2.5,
           overflow: 'hidden',
           bgcolor: 'background.paper',
-          boxShadow: '0 18px 50px rgba(20, 28, 68, 0.28)',
+          boxShadow: (theme) => theme.nexora.shadow.login,
         }}
       >
         <Box
           sx={{
             px: 4,
             py: 3.5,
-            color: palette.brand.onSidebar,
-            background: `linear-gradient(120deg, ${palette.primary.main} 0%, ${palette.primary.dark} 100%)`,
+            color: (theme) => theme.palette.primary.contrastText,
+            background: (theme) =>
+              `linear-gradient(120deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
@@ -60,9 +60,9 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
               sx={{
                 width: 36,
                 height: 36,
-                borderRadius: 1.5,
-                bgcolor: '#ffffff',
-                color: palette.primary.dark,
+                borderRadius: (theme) => `${theme.nexora.radius.sm}px`,
+                bgcolor: (theme) => theme.palette.background.paper,
+                color: (theme) => theme.palette.primary.main,
                 display: 'grid',
                 placeItems: 'center',
                 fontWeight: 800,

@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import { palette } from '@presentation/theme/tokens';
+import { useTheme } from '@mui/material/styles';
 import type { CoverageRing } from './dashboardViewData';
 
 const SIZE = 84;
@@ -8,6 +8,7 @@ const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 function Ring({ label, percent }: CoverageRing): JSX.Element {
+  const theme = useTheme();
   const shown = Math.max(0, percent);
   const dash = (Math.min(shown, 100) / 100) * CIRCUMFERENCE;
   const fontSize = shown >= 1000 ? 12 : shown >= 100 ? 14 : 16;
@@ -15,18 +16,12 @@ function Ring({ label, percent }: CoverageRing): JSX.Element {
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
       <Box sx={{ position: 'relative', width: SIZE, height: SIZE }}>
         <svg width={SIZE} height={SIZE} role="img" aria-label={`${label}: ${shown}% de cobertura`}>
-          <defs>
-            <linearGradient id={`ring-${label}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={palette.chart.gradientTop} />
-              <stop offset="100%" stopColor={palette.chart.gradientBottom} />
-            </linearGradient>
-          </defs>
           <circle
             cx={SIZE / 2}
             cy={SIZE / 2}
             r={RADIUS}
             fill="none"
-            stroke={palette.chart.track}
+            stroke={theme.palette.surface.sunken}
             strokeWidth={STROKE}
           />
           <circle
@@ -34,7 +29,7 @@ function Ring({ label, percent }: CoverageRing): JSX.Element {
             cy={SIZE / 2}
             r={RADIUS}
             fill="none"
-            stroke={`url(#ring-${label})`}
+            stroke={theme.palette.primary.main}
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={`${dash} ${CIRCUMFERENCE}`}

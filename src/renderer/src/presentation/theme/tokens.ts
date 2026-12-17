@@ -1,7 +1,6 @@
 /**
  * Design tokens do Nexora. Fonte única de cores, espaçamento e tipografia.
- * O tema MUI lê `colorModes` conforme o modo. `palette` espelha o claro no
- * formato anterior e sai quando as views passarem a ler o tema.
+ * O tema MUI lê `colorModes` conforme o modo claro ou escuro.
  */
 
 interface Swatch {
@@ -191,54 +190,4 @@ export const overlay = {
   onBrandMuted: 'rgba(255, 255, 255, 0.85)',
   onBrandSoft: 'rgba(255, 255, 255, 0.9)',
   onBrandLine: 'rgba(255, 255, 255, 0.6)',
-} as const;
-
-const light = colorModes.light;
-
-/**
- * Formato anterior, preso ao modo claro, para os componentes que ainda
- * importam a paleta direto. O tema da etapa seguinte deixa de usá-lo.
- */
-export const palette = {
-  neutral: {
-    0: light.card,
-    50: light.page,
-    100: light.sunken,
-    200: light.line,
-    300: light.inkSubtle,
-    500: light.inkMuted,
-    700: light.ink,
-    900: light.ink,
-  },
-  primary: {
-    main: light.primary,
-    dark: light.primaryHover,
-    light: light.primarySoft,
-    contrast: light.onPrimary,
-  },
-  brand: {
-    sidebar: light.sidebar,
-    sidebarDeep: light.brand,
-    onSidebar: light.onSidebar,
-    onSidebarMuted: light.onSidebarMuted,
-    activePillText: light.onSidebarActive,
-  },
-  chart: {
-    gradientTop: light.primary,
-    gradientBottom: light.primaryHover,
-    track: light.sunken,
-  },
-  semantic: {
-    success: light.success.fg,
-    warning: light.warning.fg,
-    error: light.danger.fg,
-    info: light.info.fg,
-  },
-  domain: {
-    work: light.domain.work.mark,
-    fixedRest: light.domain.restFixed.mark,
-    rotatingRest: light.domain.restRotating.mark,
-    vacation: light.domain.vacation.mark,
-    inss: light.domain.inss.mark,
-  },
 } as const;

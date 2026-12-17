@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { Paper, type SxProps, type Theme } from '@mui/material';
+import { Paper } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
+import type { SystemStyleObject } from '@mui/system';
 
 interface SurfaceCardProps {
   readonly children: ReactNode;
-  readonly sx?: SxProps<Theme>;
+  readonly sx?: SystemStyleObject<Theme>;
 }
 
 /**
@@ -14,13 +16,12 @@ export function SurfaceCard({ children, sx }: SurfaceCardProps): JSX.Element {
   return (
     <Paper
       elevation={0}
-      sx={{
-        borderRadius: 2.5,
+      sx={(theme) => ({
         p: 2.5,
         bgcolor: 'background.paper',
-        boxShadow: '0 1px 3px rgba(34, 43, 69, 0.06), 0 8px 24px rgba(34, 43, 69, 0.05)',
+        boxShadow: theme.nexora.shadow.card,
         ...sx,
-      }}
+      })}
     >
       {children}
     </Paper>

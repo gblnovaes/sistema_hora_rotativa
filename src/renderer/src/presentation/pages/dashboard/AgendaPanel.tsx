@@ -1,5 +1,4 @@
 import { Box, Stack, Typography } from '@mui/material';
-import { palette } from '@presentation/theme/tokens';
 import type { AgendaItem } from './dashboardViewData';
 
 interface AgendaPanelProps {
@@ -21,18 +20,18 @@ export function AgendaPanel({ items }: AgendaPanelProps): JSX.Element {
           <Box
             sx={{
               flex: 1,
-              borderRadius: 2,
+              borderRadius: (theme) => `${theme.nexora.radius.sm}px`,
               px: 2,
               py: 1.25,
-              bgcolor: item.active ? palette.primary.main : palette.neutral[100],
-              color: item.active ? palette.brand.onSidebar : 'text.primary',
+              bgcolor: item.active ? 'primary.main' : 'surface.sunken',
+              color: item.active ? 'primary.contrastText' : 'text.primary',
             }}
           >
             <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{item.title}</Typography>
             <Typography
               sx={{
                 fontSize: 11,
-                color: item.active ? 'rgba(255,255,255,0.8)' : 'text.secondary',
+                color: item.active ? 'inherit' : 'text.secondary',
               }}
             >
               {item.detail}

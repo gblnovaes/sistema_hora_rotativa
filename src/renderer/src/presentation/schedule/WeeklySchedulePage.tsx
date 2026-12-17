@@ -38,7 +38,7 @@ import {
 import type { ScheduleWeekView } from './scheduleGateway';
 import { PeriodOverview } from './PeriodOverview';
 import { savedAtLabel, weekRangeLabel, weekTabLabel } from './weekLabels';
-import { assignmentLegend, assignmentMeta } from './scheduleLabels';
+import { assignmentKind, assignmentLegend, assignmentMeta } from './scheduleLabels';
 import { visibleScheduleRows } from './visibleSchedule';
 import { WeekGrid } from './WeekGrid';
 
@@ -171,21 +171,21 @@ export function WeeklySchedulePage(): JSX.Element {
 
         <Stack direction="row" spacing={1} sx={{ mb: 2 }} aria-label="Legenda da escala">
           {LEGEND.map((item) => {
-            const style = assignmentMeta(item.assignment);
+            const kind = assignmentKind(item.assignment);
             return (
               <Box
                 key={item.assignment}
-                sx={{
+                sx={(theme) => ({
                   px: 1.25,
                   py: 0.5,
-                  borderRadius: 1,
-                  fontSize: 12,
+                  borderRadius: `${theme.nexora.radius.xs}px`,
+                  fontSize: theme.typography.pxToRem(12),
                   fontWeight: 600,
-                  bgcolor: style.background,
-                  color: style.color,
-                }}
+                  bgcolor: theme.palette.domain[kind].bg,
+                  color: theme.palette.domain[kind].fg,
+                })}
               >
-                {item.label}
+                {assignmentMeta(item.assignment).label}
               </Box>
             );
           })}
