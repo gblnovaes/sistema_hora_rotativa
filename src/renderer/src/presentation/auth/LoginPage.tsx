@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from 'zustand';
 import { Alert, Box, Button, TextField, Typography } from '@mui/material';
+import { BrandLogo } from '@presentation/components/BrandLogo';
 import type { AuthViewModel } from './AuthViewModel';
 import { PasswordField } from './PasswordField';
 
@@ -25,56 +26,64 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
       sx={{
         minHeight: '100vh',
         display: 'grid',
-        placeItems: 'center',
-        px: 2,
-        py: 4,
-        bgcolor: (theme) => theme.palette.brand.sidebar,
+        gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
       }}
     >
       <Box
-        component="form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
+        sx={(theme) => ({
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          gap: 3,
+          px: { xs: 3, md: 6 },
+          py: { xs: 4, md: 6 },
+          bgcolor: theme.palette.brand.sidebar,
+          color: theme.palette.brand.onSidebar,
+        })}
+      >
+        <BrandLogo variant="horizontal" tone="reverse" height={48} />
+        <Typography
+          component="p"
+          sx={(theme) => ({
+            maxWidth: 360,
+            fontFamily: theme.nexora.displayFamily,
+            fontWeight: 700,
+            fontSize: theme.typography.pxToRem(24),
+            lineHeight: 1.25,
+          })}
+        >
+          Folgas justas, escala sem planilha.
+        </Typography>
+      </Box>
+
+      <Box
         sx={{
-          width: '100%',
-          maxWidth: 440,
-          borderRadius: 2.5,
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.nexora.shadow.login,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          px: 3,
+          py: 4,
+          bgcolor: 'background.default',
         }}
       >
         <Box
-          sx={{
-            px: 4,
-            py: 3.5,
-            color: (theme) => theme.palette.primary.contrastText,
-            background: (theme) =>
-              `linear-gradient(120deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+          component="form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
           }}
+          sx={(theme) => ({
+            width: '100%',
+            maxWidth: 400,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            p: 4,
+            bgcolor: 'background.paper',
+            borderRadius: `${theme.nexora.radius.md}px`,
+            boxShadow: theme.nexora.shadow.login,
+          })}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: (theme) => `${theme.nexora.radius.sm}px`,
-                bgcolor: (theme) => theme.palette.background.paper,
-                color: (theme) => theme.palette.primary.main,
-                display: 'grid',
-                placeItems: 'center',
-                fontWeight: 800,
-              }}
-            >
-              N
-            </Box>
-            <Typography sx={{ fontWeight: 700, fontSize: 18, color: 'inherit' }}>Nexora</Typography>
-          </Box>
-        </Box>
-
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 4 }}>
           {error !== null && <Alert severity="error">{error}</Alert>}
           <TextField
             label="Login"

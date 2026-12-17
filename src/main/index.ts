@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { resolveDebugMode } from '@shared/debugMode';
@@ -13,6 +14,7 @@ import type { Logger } from '@application/observability/Logger';
 const isDev = !app.isPackaged;
 
 function createWindow(): BrowserWindow {
+  const iconPath = join(app.getAppPath(), 'build', 'icon.ico');
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -20,6 +22,7 @@ function createWindow(): BrowserWindow {
     minHeight: 640,
     show: false,
     autoHideMenuBar: true,
+    ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       sandbox: true,

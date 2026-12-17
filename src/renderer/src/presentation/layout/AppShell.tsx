@@ -25,6 +25,7 @@ import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import { IconButton } from '@mui/material';
+import { BrandLogo } from '@presentation/components/BrandLogo';
 import { roleLabel, type SessionUser } from '@presentation/auth/account';
 import { initials } from '@presentation/auth/displayName';
 import { EmployeeByUnitMenu } from './EmployeeByUnitMenu';
@@ -161,22 +162,34 @@ function Sidebar({
         p: 2,
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, py: 2 }}>
-        <Box
-          sx={{
-            width: 30,
-            height: 30,
-            borderRadius: (theme) => `${theme.nexora.radius.sm}px`,
-            bgcolor: (theme) => theme.palette.brand.sidebarActive,
-            color: (theme) => theme.palette.brand.onSidebarActive,
-            display: 'grid',
-            placeItems: 'center',
-            fontWeight: 800,
-          }}
-        >
-          N
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1, py: 2 }}>
+        <BrandLogo variant="mark" tone="reverse" height={36} />
+        <Box>
+          <Typography
+            component="p"
+            sx={(theme) => ({
+              fontFamily: theme.nexora.displayFamily,
+              fontWeight: 800,
+              letterSpacing: theme.nexora.letterSpacing.wordmark,
+              lineHeight: 1.1,
+              fontSize: theme.typography.pxToRem(16),
+            })}
+          >
+            NEXORA
+          </Typography>
+          <Typography
+            component="p"
+            sx={(theme) => ({
+              mt: 0.25,
+              fontSize: theme.nexora.eyebrow,
+              letterSpacing: theme.nexora.letterSpacing.eyebrow,
+              color: theme.palette.brand.onSidebarMuted,
+              lineHeight: 1.2,
+            })}
+          >
+            GESTÃO CORPORATIVA
+          </Typography>
         </Box>
-        <Typography sx={{ fontWeight: 700, fontSize: 18 }}>Nexora</Typography>
       </Box>
 
       <List sx={{ mt: 2, flex: 1, minHeight: 0, overflow: 'auto' }}>
