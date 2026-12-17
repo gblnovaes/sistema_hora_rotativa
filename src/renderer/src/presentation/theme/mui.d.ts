@@ -73,15 +73,18 @@ declare module '@mui/material/styles' {
 
   interface TypographyVariants {
     kpi: CSSProperties;
+    kpiSm: CSSProperties;
   }
 
   interface TypographyVariantsOptions {
     kpi?: CSSProperties;
+    kpiSm?: CSSProperties;
   }
 }
 
 declare module '@mui/material/Typography' {
   interface TypographyPropsVariantOverrides {
     kpi: true;
+    kpiSm: true;
   }
 }

@@ -17,9 +17,7 @@ export function SectionHeader({ title, action }: SectionHeaderProps): JSX.Elemen
         mb: 2,
       }}
     >
-      <Typography variant="h3" sx={{ fontSize: 16, fontWeight: 600 }}>
-        {title}
-      </Typography>
+      <Typography variant="h3">{title}</Typography>
       {action}
     </Box>
   );

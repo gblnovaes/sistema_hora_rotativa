@@ -29,10 +29,10 @@ export function GreetingCard({
       }}
     >
       <Box sx={{ flex: 1 }}>
-        <Typography variant="h2" sx={{ color: 'inherit', fontSize: 24, fontWeight: 700 }}>
+        <Typography variant="h1" sx={{ color: 'inherit' }}>
           Olá, {name}!
         </Typography>
-        <Typography sx={{ color: 'inherit', mt: 1, maxWidth: 420, fontSize: 14 }}>
+        <Typography variant="body2" sx={{ color: 'inherit', mt: 1, maxWidth: 420 }}>
           {summary}
         </Typography>
         <Button

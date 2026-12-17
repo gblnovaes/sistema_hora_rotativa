@@ -59,7 +59,7 @@ export function RulesPage(): JSX.Element {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h2" component="h2">
+        <Typography variant="h1" component="h1">
           Regras e cobertura
         </Typography>
         <Typography variant="body2" color="text.secondary">

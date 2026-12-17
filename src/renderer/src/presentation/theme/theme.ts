@@ -1,6 +1,23 @@
-import { createTheme, type Theme } from '@mui/material/styles';
+import { createTheme, type Theme, type TypographyStyle } from '@mui/material/styles';
 import type { ColorModeName, ColorTokens } from './tokens';
 import { colorModes, overlay, radius, shadow, spacing, typography } from './tokens';
+
+type ScaleStyle = (typeof typography.scale)[keyof typeof typography.scale];
+
+function fontFamilyFor(family: ScaleStyle['family']): string {
+  return family === 'display' ? typography.displayFamily : typography.fontFamily;
+}
+
+function typeStyle(style: ScaleStyle): TypographyStyle {
+  return {
+    fontFamily: fontFamilyFor(style.family),
+    fontSize: style.fontSize,
+    lineHeight: `${style.lineHeight}px`,
+    fontWeight: style.fontWeight,
+    ...('letterSpacing' in style ? { letterSpacing: style.letterSpacing } : {}),
+    ...('fontVariantNumeric' in style ? { fontVariantNumeric: style.fontVariantNumeric } : {}),
+  };
+}
 
 type AlertSeverity = 'success' | 'info' | 'warning' | 'error';
 
@@ -124,34 +141,22 @@ export function buildTheme(mode: ColorModeName): Theme {
     typography: {
       fontFamily: typography.fontFamily,
       fontSize: typography.sizes.sm,
-      h1: {
-        fontFamily: typography.displayFamily,
-        fontSize: typography.sizes.xxl,
-        fontWeight: typography.weight.kpi,
-        fontVariantNumeric: typography.numeric,
+      h1: typeStyle(typography.scale.h1),
+      h2: typeStyle(typography.scale.h2),
+      h3: typeStyle(typography.scale.h3),
+      body1: typeStyle(typography.scale.body),
+      body2: typeStyle(typography.scale.body),
+      caption: typeStyle(typography.scale.caption),
+      overline: {
+        ...typeStyle(typography.scale.overline),
+        textTransform: 'uppercase',
       },
-      h2: {
-        fontFamily: typography.displayFamily,
-        fontSize: typography.sizes.xl,
-        fontWeight: typography.weight.title,
+      button: {
+        ...typeStyle(typography.scale.bodyStrong),
+        textTransform: 'none',
       },
-      h3: { fontSize: typography.sizes.lg, fontWeight: 600 },
-      body1: {
-        fontSize: typography.sizes.sm,
-        lineHeight: `${typography.lineHeight.text}px`,
-      },
-      body2: {
-        fontSize: typography.sizes.sm,
-        lineHeight: `${typography.lineHeight.text}px`,
-      },
-      button: { textTransform: 'none', fontWeight: 500 },
-      kpi: {
-        fontFamily: typography.displayFamily,
-        fontSize: typography.sizes.xxl,
-        fontWeight: typography.weight.kpi,
-        fontVariantNumeric: typography.numeric,
-        lineHeight: 1.15,
-      },
+      kpi: typeStyle(typography.scale.kpi),
+      kpiSm: typeStyle(typography.scale.kpiSm),
     },
     components: {
       MuiCssBaseline: {
@@ -193,7 +198,16 @@ export function buildTheme(mode: ColorModeName): Theme {
         styleOverrides: { root: focus },
       },
       MuiInputBase: {
-        styleOverrides: { root: focus },
+        styleOverrides: {
+          root: {
+            ...focus,
+            // O foco cai no input interno, não na raiz.
+            '&:focus-within': {
+              outline: `2px solid ${colors.focusRing}`,
+              outlineOffset: 2,
+            },
+          },
+        },
       },
       MuiOutlinedInput: {
         styleOverrides: {
@@ -205,6 +219,10 @@ export function buildTheme(mode: ColorModeName): Theme {
             },
             '&:hover .MuiOutlinedInput-notchedOutline': {
               borderColor: colors.lineStrong,
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: colors.lineStrong,
+              borderWidth: 1,
             },
           },
         },
@@ -231,10 +249,11 @@ export function buildTheme(mode: ColorModeName): Theme {
           head: {
             backgroundColor: colors.sunken,
             color: colors.inkMuted,
-            fontSize: typography.sizes.overline,
-            fontWeight: 700,
-            letterSpacing: typography.letterSpacing.wordmark,
-            lineHeight: 1.4,
+            fontFamily: typography.fontFamily,
+            fontSize: typography.scale.overline.fontSize,
+            fontWeight: typography.scale.overline.fontWeight,
+            letterSpacing: typography.scale.overline.letterSpacing,
+            lineHeight: `${typography.scale.overline.lineHeight}px`,
             textTransform: 'uppercase',
           },
         },
