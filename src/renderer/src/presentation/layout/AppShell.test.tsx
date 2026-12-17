@@ -30,6 +30,28 @@ describe('AppShell', () => {
     expect(screen.getByRole('button', { name: 'Acesso' })).toBeInTheDocument();
   });
 
+  it('mantém Dashboard ativo na lista de colaboradores em destaque, sem item próprio', () => {
+    renderWithTheme(
+      <AppShell
+        mode="light"
+        onToggleMode={() => undefined}
+        activePage="featuredEmployees"
+        onNavigate={() => undefined}
+        debug={false}
+        manageAccess={false}
+        user={user}
+        onLogout={() => undefined}
+      >
+        <p>Lista</p>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveClass('Mui-selected');
+    expect(
+      screen.queryByRole('button', { name: 'Colaboradores em destaque' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('esconde Acesso de quem não gere acessos', () => {
     shell(false);
     expect(screen.queryByRole('button', { name: 'Acesso' })).not.toBeInTheDocument();

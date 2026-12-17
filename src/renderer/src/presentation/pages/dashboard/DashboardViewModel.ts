@@ -17,6 +17,7 @@ import {
   type UnitHeadcount,
 } from './collaboratorCount';
 import { coverageAgainstRule, weekDayOf } from './coverageAgainstRule';
+import { projectFeaturedEmployees } from './featuredEmployees';
 import { dashboardMock, type DashboardViewData, type KpiTile } from './dashboardViewData';
 
 export interface DashboardState {
@@ -102,6 +103,19 @@ export class DashboardViewModel {
         kpis: this.base.kpis.map((tile) => this.kpi(tile, scoped, coverage?.kpi)),
         coverageByDay: coverage?.bars ?? this.base.coverageByDay,
         coverageRings: coverage?.rings ?? this.base.coverageRings,
+        employees: projectFeaturedEmployees(this.records, this.catalog, {
+          text: '',
+          unitId: this.unitId,
+          restDay: null,
+          sort: 'asc',
+          page: 0,
+          pageSize: 4,
+        }).pageRows.map((row) => ({
+          registration: row.registration,
+          name: row.name,
+          unit: row.unitLabel,
+          restDays: row.restSummary,
+        })),
       },
     });
   }

@@ -36,6 +36,7 @@ const SIDEBAR_WIDTH = 236;
 
 export type PageKey =
   | 'dashboard'
+  | 'featuredEmployees'
   | 'schedule'
   | 'employees'
   | 'users'
@@ -211,7 +212,9 @@ function Sidebar({
 
       <List sx={{ mt: 2, flex: 1, minHeight: 0, overflow: 'auto' }}>
         {items.map((item, index) => {
-          const active = activePage === item.page;
+          const active =
+            item.page === activePage ||
+            (item.page === 'dashboard' && activePage === 'featuredEmployees');
           const section =
             item.section !== undefined && items[index - 1]?.section !== item.section
               ? item.section

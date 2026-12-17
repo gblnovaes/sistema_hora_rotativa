@@ -16,7 +16,6 @@ import {
 } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/Edit';
-import { hasSchedulePolicy, isKnownUnit, policyOf } from '@domain/scheduling/Unit';
 import { SectionHeader } from '@presentation/components/SectionHeader';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { sessionDiagnostics } from '@presentation/diagnostics/SessionDiagnostics';
@@ -24,15 +23,7 @@ import { LocalStorageEmployeeDirectory } from '@presentation/employees/LocalStor
 import { LocalStorageUnitCatalog } from './LocalStorageUnitCatalog';
 import { UnitsViewModel } from './UnitsViewModel';
 import type { UnitRecord } from './unitCatalog';
-
-function restSummary(unit: UnitRecord): string {
-  if (!isKnownUnit(unit.id) || !hasSchedulePolicy(unit.id)) {
-    return 'Regra ainda não definida';
-  }
-  const policy = policyOf(unit.id);
-  const fixed = policy.fixedRestDays.length === 2 ? 'Sáb + Dom' : 'Dom';
-  return policy.rotatingRestCount > 0 ? `${fixed} + 1 rotativa` : `${fixed} fixas`;
-}
+import { restSummary } from './unitSummary';
 
 export function UnitsPage(): JSX.Element {
   const viewModel = useMemo(
@@ -132,7 +123,7 @@ export function UnitsPage(): JSX.Element {
             {units.map((unit) => (
               <TableRow key={unit.id} hover>
                 <TableCell>{unit.name}</TableCell>
-                <TableCell>{restSummary(unit)}</TableCell>
+                <TableCell>{restSummary(unit.id)}</TableCell>
                 <TableCell align="right">
                   <IconButton
                     size="small"

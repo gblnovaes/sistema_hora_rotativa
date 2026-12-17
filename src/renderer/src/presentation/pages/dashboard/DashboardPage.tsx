@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { SectionHeader } from '@presentation/components/SectionHeader';
+import { typography } from '@presentation/theme/tokens';
 import { LocalStorageEmployeeDirectory } from '@presentation/employees/LocalStorageEmployeeDirectory';
 import { employeeSelection } from '@presentation/layout/employeeSelection';
 import { LocalStorageCoverageSettings } from '@presentation/rules/LocalStorageCoverageSettings';
@@ -19,18 +20,30 @@ import { AgendaPanel } from './AgendaPanel';
 import { EmployeeList } from './EmployeeList';
 import { PendingPanel } from './PendingPanel';
 
-const seeAll = (
-  <Link component="button" underline="hover" sx={{ fontSize: 12, color: 'primary.main' }}>
-    Ver tudo
-  </Link>
-);
+function SeeAll({ onClick }: { readonly onClick?: () => void }): JSX.Element {
+  return (
+    <Link
+      component="button"
+      underline="hover"
+      sx={{ fontSize: typography.sizes.xs, color: 'primary.main' }}
+      {...(onClick !== undefined ? { onClick } : {})}
+    >
+      Ver tudo
+    </Link>
+  );
+}
 
 interface DashboardPageProps {
   readonly viewerName: string;
   readonly onOpenSchedule: () => void;
+  readonly onOpenFeaturedEmployees: () => void;
 }
 
-export function DashboardPage({ viewerName, onOpenSchedule }: DashboardPageProps): JSX.Element {
+export function DashboardPage({
+  viewerName,
+  onOpenSchedule,
+  onOpenFeaturedEmployees,
+}: DashboardPageProps): JSX.Element {
   const viewModel = useMemo(() => {
     const storage = window.localStorage;
     const directory = new LocalStorageEmployeeDirectory(storage);
@@ -94,18 +107,21 @@ export function DashboardPage({ viewerName, onOpenSchedule }: DashboardPageProps
         </Box>
 
         <SurfaceCard>
-          <SectionHeader title="Colaboradores em destaque" action={seeAll} />
+          <SectionHeader
+            title="Colaboradores em destaque"
+            action={<SeeAll onClick={onOpenFeaturedEmployees} />}
+          />
           <EmployeeList employees={data.employees} />
         </SurfaceCard>
       </Stack>
 
       <Stack spacing={3}>
         <SurfaceCard>
-          <SectionHeader title="Folgas da semana" action={seeAll} />
+          <SectionHeader title="Folgas da semana" action={<SeeAll />} />
           <AgendaPanel items={data.agenda} />
         </SurfaceCard>
         <SurfaceCard>
-          <SectionHeader title="Pendências" action={seeAll} />
+          <SectionHeader title="Pendências" action={<SeeAll />} />
           <PendingPanel items={data.pending} />
         </SurfaceCard>
       </Stack>

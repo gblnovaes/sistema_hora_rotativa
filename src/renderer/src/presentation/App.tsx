@@ -15,6 +15,7 @@ import { buildTheme } from './theme/theme';
 import { AppShell, type PageKey } from './layout/AppShell';
 import { WindowDragRegion } from './layout/WindowDragRegion';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
+import { FeaturedEmployeesPage } from './pages/dashboard/FeaturedEmployeesPage';
 import { EmployeesPage } from './employees/EmployeesPage';
 import { UnitsPage } from './units/UnitsPage';
 import { WeeklySchedulePage } from './schedule/WeeklySchedulePage';
@@ -120,7 +121,25 @@ export function App(): JSX.Element {
         onLogout={logout}
       >
         {visiblePage === 'dashboard' && (
-          <DashboardPage viewerName={firstName(session.name)} onOpenSchedule={openSchedule} />
+          <DashboardPage
+            viewerName={firstName(session.name)}
+            onOpenSchedule={openSchedule}
+            onOpenFeaturedEmployees={() => setPage('featuredEmployees')}
+          />
+        )}
+        {visiblePage === 'featuredEmployees' && (
+          <FeaturedEmployeesPage
+            onBack={() => setPage('dashboard')}
+            onOpenEmployee={(row) => {
+              selectEmployee({
+                registration: row.registration,
+                name: row.name,
+                unitId: row.unitId,
+                unitName: row.unitLabel,
+              });
+              setPage('employees');
+            }}
+          />
         )}
         {visiblePage === 'schedule' && <WeeklySchedulePage />}
         {visiblePage === 'employees' && <EmployeesPage />}

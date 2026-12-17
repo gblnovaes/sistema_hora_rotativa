@@ -73,6 +73,11 @@ describe('DashboardViewModel', () => {
       hint: '2 por colaborador',
     });
     expect(data?.summary.startsWith('São 3 colaboradores em 2 unidades.')).toBe(true);
+    expect(data?.employees).toEqual([
+      { registration: '1', name: 'Ana', unit: 'Administrativo', restDays: 'Sáb + Dom fixas' },
+      { registration: '2', name: 'Bia', unit: 'Mooca', restDays: 'Dom + 1 rotativa' },
+      { registration: '3', name: 'Caio', unit: 'Mooca', restDays: 'Dom + 1 rotativa' },
+    ]);
     expect(data?.coverageRings[0]).toEqual({ label: 'Segunda', percent: 96 });
     expect(vm.store.getState().loading).toBe(false);
   });
@@ -90,6 +95,9 @@ describe('DashboardViewModel', () => {
     await vm.initialize();
     vm.setUnit(Unit.Administrativo, 'Administrativo');
 
+    expect(vm.store.getState().data?.employees).toEqual([
+      { registration: '1', name: 'Ana', unit: 'Administrativo', restDays: 'Sáb + Dom fixas' },
+    ]);
     expect(vm.store.getState().data?.kpis.slice(0, 3)).toEqual([
       { label: 'Colaboradores', value: '1', hint: 'Administrativo' },
       { label: 'Unidades', value: '1', hint: 'Administrativo' },
@@ -122,6 +130,7 @@ describe('DashboardViewModel', () => {
     );
     await vm.initialize();
 
+    expect(vm.store.getState().data?.employees).toEqual([]);
     expect(vm.store.getState().data?.coverageRings.map((ring) => ring.percent)).toEqual([
       50, 100, 100, 100, 100, 100,
     ]);

@@ -19,7 +19,7 @@ import {
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { hasSchedulePolicy, isKnownUnit, policyOf, Unit } from '@domain/scheduling/Unit';
+import { Unit } from '@domain/scheduling/Unit';
 import { StatusBadge } from '@presentation/components/StatusBadge';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { SectionHeader } from '@presentation/components/SectionHeader';
@@ -30,22 +30,10 @@ import { sessionDiagnostics } from '@presentation/diagnostics/SessionDiagnostics
 import { employeeSelection } from '@presentation/layout/employeeSelection';
 import { LocalStorageUnitCatalog } from '@presentation/units/LocalStorageUnitCatalog';
 import { BUILTIN_UNITS, type UnitRecord } from '@presentation/units/unitCatalog';
+import { labelOf, restSummary } from '@presentation/units/unitSummary';
 import { EmployeesViewModel } from './EmployeesViewModel';
 import { LocalStorageEmployeeDirectory } from './LocalStorageEmployeeDirectory';
 import { departmentOf, EMPTY_DEPARTMENT, unitsOf, type EmployeeRecord } from './employeeDirectory';
-
-function restSummary(unit: string): string {
-  if (!isKnownUnit(unit) || !hasSchedulePolicy(unit)) {
-    return 'Regra ainda não definida';
-  }
-  const policy = policyOf(unit);
-  const fixed = policy.fixedRestDays.length === 2 ? 'Sáb + Dom' : 'Dom';
-  return policy.rotatingRestCount > 0 ? `${fixed} + 1 rotativa` : `${fixed} fixas`;
-}
-
-function labelOf(id: string, catalog: readonly UnitRecord[]): string {
-  return catalog.find((unit) => unit.id === id)?.name ?? unitName(id);
-}
 
 const EMPTY: EmployeeRecord = {
   registration: '',
