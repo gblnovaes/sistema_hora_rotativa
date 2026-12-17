@@ -19,10 +19,6 @@ interface LoginPageProps {
   readonly viewModel: AuthViewModel;
 }
 
-/** Azul intermediário do mosaico, entre o painel e o quadrado claro. */
-const MOSAIC_CELL = '#33496e';
-const MOSAIC_LIGHT = '#eef0f4';
-
 const MOSAIC_ROWS = [
   ['light', 'cell', 'cell', 'cell'],
   ['cell', 'light', 'cell', 'accent'],
@@ -34,12 +30,12 @@ type MosaicTone = (typeof MOSAIC_ROWS)[number][number];
 
 function mosaicColor(theme: Theme, tone: MosaicTone): string {
   if (tone === 'light') {
-    return MOSAIC_LIGHT;
+    return theme.palette.brand.sidebarActive;
   }
   if (tone === 'accent') {
     return theme.palette.amber.main;
   }
-  return MOSAIC_CELL;
+  return theme.palette.primary.dark;
 }
 
 function ScheduleMosaic(): JSX.Element {
@@ -48,8 +44,8 @@ function ScheduleMosaic(): JSX.Element {
       aria-hidden
       sx={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(4, 40px)',
-        gap: '8px',
+        gridTemplateColumns: (theme) => `repeat(4, ${theme.spacing(5)})`,
+        gap: 1,
       }}
     >
       {MOSAIC_ROWS.map((row, rowIndex) =>
@@ -57,8 +53,8 @@ function ScheduleMosaic(): JSX.Element {
           <Box
             key={`${rowIndex}-${columnIndex}`}
             sx={(theme) => ({
-              width: 40,
-              height: 40,
+              width: theme.spacing(5),
+              height: theme.spacing(5),
               borderRadius: `${theme.nexora.radius.sm}px`,
               bgcolor: mosaicColor(theme, tone),
             })}
@@ -80,13 +76,8 @@ function FieldLabel({
     <Typography
       component="label"
       htmlFor={htmlFor}
-      sx={(theme) => ({
-        display: 'block',
-        mb: 0.75,
-        fontSize: theme.typography.pxToRem(13),
-        lineHeight: 1.2,
-        color: theme.palette.text.secondary,
-      })}
+      variant="body2"
+      sx={{ display: 'block', mb: 1, color: 'text.secondary' }}
     >
       {children}
     </Typography>
@@ -96,11 +87,11 @@ function FieldLabel({
 const fieldSx = {
   '& .MuiOutlinedInput-root': {
     bgcolor: 'background.paper',
-    borderRadius: '8px',
+    borderRadius: (theme: Theme) => `${theme.nexora.radius.sm}px`,
   },
   '& .MuiOutlinedInput-input': {
-    py: '10px',
-    px: '12px',
+    py: 1.5,
+    px: 1.5,
   },
 } as const;
 
@@ -130,7 +121,7 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
           justifyContent: 'center',
           minHeight: { xs: 'auto', md: '100vh' },
           px: { xs: 3, md: 4 },
-          pt: 'calc(24px + env(titlebar-area-height, 0px))',
+          pt: `calc(${theme.spacing(3)} + env(titlebar-area-height, 0px))`,
           pb: 3,
           bgcolor: theme.palette.brand.sidebar,
           color: theme.palette.brand.onSidebar,
@@ -159,41 +150,17 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
             }}
           >
             <ScheduleMosaic />
-            <Typography
-              component="p"
-              sx={(theme) => ({
-                mt: 5,
-                mb: 2,
-                fontFamily: theme.nexora.displayFamily,
-                fontWeight: 700,
-                fontSize: theme.typography.pxToRem(28),
-                lineHeight: 1.15,
-              })}
-            >
+            <Typography variant="display" component="p" sx={{ mt: 6, mb: 2 }}>
               Folgas justas, escala
               <br />
               sem planilha.
             </Typography>
-            <Typography
-              component="p"
-              sx={(theme) => ({
-                fontSize: theme.typography.pxToRem(13),
-                lineHeight: 1.45,
-                color: theme.palette.brand.onSidebarMuted,
-              })}
-            >
+            <Typography variant="body2" component="p" sx={{ color: 'brand.onSidebarMuted' }}>
               Distribua as folgas semanais, respeite as regras de escala e acompanhe a cobertura em
               um só lugar.
             </Typography>
           </Box>
-          <Typography
-            component="p"
-            sx={(theme) => ({
-              fontSize: theme.typography.pxToRem(12),
-              lineHeight: 1.4,
-              color: theme.palette.brand.onSidebarMuted,
-            })}
-          >
+          <Typography variant="caption" component="p" sx={{ color: 'brand.onSidebarMuted' }}>
             Versão 0.1.0
           </Typography>
         </Box>
@@ -223,28 +190,10 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
               {error}
             </Alert>
           )}
-          <Typography
-            component="h1"
-            sx={(theme) => ({
-              fontFamily: theme.nexora.displayFamily,
-              fontWeight: 700,
-              fontSize: theme.typography.pxToRem(24),
-              lineHeight: 1.2,
-              color: theme.palette.text.primary,
-            })}
-          >
+          <Typography variant="h1" component="h1">
             Entrar
           </Typography>
-          <Typography
-            component="p"
-            sx={(theme) => ({
-              mt: 0.75,
-              mb: 3,
-              fontSize: theme.typography.pxToRem(14),
-              lineHeight: 1.4,
-              color: theme.palette.text.secondary,
-            })}
-          >
+          <Typography variant="body2" component="p" sx={{ mt: 1, mb: 3, color: 'text.secondary' }}>
             Use sua conta de gestor para acessar a escala.
           </Typography>
           <FieldLabel htmlFor="login-usuario">Usuário</FieldLabel>
@@ -295,30 +244,10 @@ export function LoginPage({ viewModel }: LoginPageProps): JSX.Element {
               }}
             />
           </Box>
-          <Typography
-            component="p"
-            sx={(theme) => ({
-              mt: 0.75,
-              mb: 2,
-              fontSize: theme.typography.pxToRem(12),
-              lineHeight: 1.4,
-              color: theme.palette.text.disabled,
-            })}
-          >
+          <Typography variant="caption" component="p" sx={{ mt: 1, mb: 2, color: 'text.disabled' }}>
             Mínimo de 8 caracteres.
           </Typography>
-          <Button
-            type="submit"
-            variant="contained"
-            fullWidth
-            disableElevation
-            disabled={busy}
-            sx={(theme) => ({
-              minHeight: 40,
-              borderRadius: `${theme.nexora.radius.sm}px`,
-              fontWeight: 600,
-            })}
-          >
+          <Button type="submit" variant="contained" fullWidth disableElevation disabled={busy}>
             {busy ? 'Aguarde…' : 'Entrar'}
           </Button>
         </Box>

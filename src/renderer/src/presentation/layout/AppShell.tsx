@@ -164,17 +164,17 @@ function Sidebar({
         pt: (theme) => `calc(${theme.spacing(2)} + env(titlebar-area-height, 32px))`,
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1, py: 2 }}>
-        <BrandLogo variant="mark" tone="reverse" height={36} />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1, py: 2 }}>
+        <BrandLogo variant="mark" tone="reverse" height={32} />
         <Box>
           <Typography
             component="p"
             sx={(theme) => ({
               fontFamily: theme.nexora.displayFamily,
-              fontWeight: 800,
+              fontWeight: theme.nexora.wordmarkWeight,
               letterSpacing: theme.nexora.letterSpacing.wordmark,
               lineHeight: 1.1,
-              fontSize: theme.typography.pxToRem(16),
+              fontSize: theme.nexora.wordmarkSize,
             })}
           >
             NEXORA

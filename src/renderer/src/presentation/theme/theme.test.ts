@@ -123,6 +123,13 @@ describe('buildTheme', () => {
   it('aplica a escala tipográfica do design', () => {
     const theme = buildTheme('light');
     const { scale } = typography;
+    expect(theme.typography.display).toMatchObject({
+      fontFamily: typography.displayFamily,
+      fontSize: scale.display.fontSize,
+      lineHeight: `${scale.display.lineHeight}px`,
+      fontWeight: scale.display.fontWeight,
+      letterSpacing: scale.display.letterSpacing,
+    });
     expect(theme.typography.h1).toMatchObject({
       fontFamily: typography.displayFamily,
       fontSize: scale.h1.fontSize,

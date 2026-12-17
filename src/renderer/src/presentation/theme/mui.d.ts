@@ -39,6 +39,8 @@ export interface NexoraTheme {
     readonly eyebrow: string;
   };
   readonly numeric: string;
+  readonly wordmarkSize: number;
+  readonly wordmarkWeight: number;
   readonly eyebrow: number;
 }
 
@@ -72,11 +74,13 @@ declare module '@mui/material/styles' {
   }
 
   interface TypographyVariants {
+    display: CSSProperties;
     kpi: CSSProperties;
     kpiSm: CSSProperties;
   }
 
   interface TypographyVariantsOptions {
+    display?: CSSProperties;
     kpi?: CSSProperties;
     kpiSm?: CSSProperties;
   }
@@ -84,6 +88,7 @@ declare module '@mui/material/styles' {
 
 declare module '@mui/material/Typography' {
   interface TypographyPropsVariantOverrides {
+    display: true;
     kpi: true;
     kpiSm: true;
   }

@@ -21,7 +21,7 @@ export function BrandLogo({ variant, tone, height }: BrandLogoProps): JSX.Elemen
     <Box
       component="img"
       src={SOURCES[variant][tone]}
-      alt=""
+      alt="Nexora"
       aria-label="Nexora"
       sx={{ height, width: 'auto', display: 'block' }}
     />

@@ -84,6 +84,8 @@ function nexoraTheme(mode: ColorModeName): Theme['nexora'] {
     displayFamily: typography.displayFamily,
     letterSpacing: typography.letterSpacing,
     numeric: typography.numeric,
+    wordmarkSize: typography.sizes.md,
+    wordmarkWeight: typography.weight.kpi,
     eyebrow: typography.sizes.eyebrow,
   };
 }
@@ -141,6 +143,7 @@ export function buildTheme(mode: ColorModeName): Theme {
     typography: {
       fontFamily: typography.fontFamily,
       fontSize: typography.sizes.sm,
+      display: typeStyle(typography.scale.display),
       h1: typeStyle(typography.scale.h1),
       h2: typeStyle(typography.scale.h2),
       h3: typeStyle(typography.scale.h3),
