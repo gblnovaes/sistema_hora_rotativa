@@ -8,8 +8,16 @@ const TONES: readonly StatusTone[] = ['success', 'warning', 'danger', 'info', 'n
 
 describe('StatusBadge', () => {
   it.each(TONES)('mostra ícone e a palavra no tom %s', (tone) => {
-    renderWithTheme(<StatusBadge tone={tone} label="Atendido" />);
+    const { unmount } = renderWithTheme(<StatusBadge tone={tone} label="Atendido" />);
     expect(screen.getByText('Atendido')).toBeInTheDocument();
-    expect(document.querySelector('svg')).not.toBeNull();
+    const icon = document.querySelector('svg');
+    expect(icon).not.toBeNull();
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    unmount();
+  });
+
+  it('deixa 4px entre o ícone e a palavra', () => {
+    renderWithTheme(<StatusBadge tone="warning" label="Pendente" />);
+    expect(screen.getByText('Pendente')).toHaveStyle({ gap: '4px' });
   });
 });

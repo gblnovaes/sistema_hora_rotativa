@@ -5,28 +5,20 @@ import { WeekGrid as DayGrid, type WeekGridRow } from '@presentation/components/
 import { departmentOf } from '@presentation/employees/employeeDirectory';
 import { useUnitCatalog } from '@presentation/units/useUnitCatalog';
 import { SchedulePagination } from './SchedulePagination';
-import type { ScheduleCell, ScheduleRow } from './scheduleGateway';
-import { assignmentKind, assignmentMeta, DAY_LABEL, unitDisplayName } from './scheduleLabels';
+import type { ScheduleRow } from './scheduleGateway';
+import {
+  assignmentKind,
+  assignmentMeta,
+  DAY_LABEL,
+  scheduleCellLabel,
+  unitDisplayName,
+} from './scheduleLabels';
 import { useSchedulePage } from './useSchedulePage';
 
 interface WeekGridProps {
   readonly rows: readonly ScheduleRow[];
   /** Clique num dia de trabalho de quem tem folga rotativa move essa folga para o dia. */
   readonly onMoveRest?: (registration: string, day: WeekDay) => void;
-}
-
-function cellText(cell: ScheduleCell): string {
-  const kind = assignmentKind(cell.assignment);
-  if (kind === 'work') {
-    return '8h24';
-  }
-  if (kind === 'restFixed') {
-    return 'Folga';
-  }
-  if (kind === 'restRotating') {
-    return 'Rotativa';
-  }
-  return assignmentMeta(cell.assignment).label;
 }
 
 function toGridRows(
@@ -42,7 +34,7 @@ function toGridRows(
       detail: `${unitDisplayName(row.unit, catalog)} · ${departmentOf(row)}`,
       cells: row.days.map((cell) => ({
         key: cell.day,
-        text: cellText(cell),
+        text: scheduleCellLabel(cell.assignment),
         kind: assignmentKind(cell.assignment),
         ariaLabel: `${row.name}, matrícula ${row.registration}, ${DAY_LABEL[cell.day]}: ${assignmentMeta(cell.assignment).label}`,
         activatable: movable && cell.assignment === DayAssignment.Work && onMoveRest !== undefined,

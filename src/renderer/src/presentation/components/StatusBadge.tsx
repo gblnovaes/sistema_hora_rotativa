@@ -1,5 +1,6 @@
 import { Box } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
+import { typography } from '@presentation/theme/tokens';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -46,15 +47,15 @@ export function StatusBadge({ tone, label }: StatusBadgeProps): JSX.Element {
         return {
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 0.75,
+          gap: 0.5,
           px: 1,
           py: 0.5,
           borderRadius: `${theme.nexora.radius.sm}px`,
           bgcolor: colors.bgcolor,
           color: colors.color,
-          fontWeight: 600,
-          fontSize: theme.typography.pxToRem(12),
-          lineHeight: 1.4,
+          fontWeight: typography.scale.bodyStrong.fontWeight,
+          fontSize: typography.scale.caption.fontSize,
+          lineHeight: `${typography.scale.caption.lineHeight}px`,
         };
       }}
     >

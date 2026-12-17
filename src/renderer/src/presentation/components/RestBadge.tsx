@@ -1,6 +1,7 @@
 import { Box } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import type { SystemStyleObject } from '@mui/system';
+import { typography } from '@presentation/theme/tokens';
 
 export type RestKind = 'work' | 'restFixed' | 'restRotating' | 'vacation' | 'inss';
 
@@ -68,15 +69,15 @@ export function RestBadge({ kind, label }: RestBadgeProps): JSX.Element {
         return {
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 1,
+          gap: 0.5,
           px: 1,
           py: 0.5,
           borderRadius: `${theme.nexora.radius.sm}px`,
           bgcolor: swatch.bg,
           color: swatch.fg,
-          fontWeight: 600,
-          fontSize: theme.typography.pxToRem(12),
-          lineHeight: 1.4,
+          fontWeight: typography.scale.bodyStrong.fontWeight,
+          fontSize: typography.scale.caption.fontSize,
+          lineHeight: `${typography.scale.caption.lineHeight}px`,
         };
       }}
     >

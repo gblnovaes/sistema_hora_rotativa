@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
+import { typography } from '@presentation/theme/tokens';
 import { RestBadge, type RestKind } from './RestBadge';
 
 export interface WeekGridCell {
@@ -36,6 +38,10 @@ function clamp(value: number, max: number): number {
   return value;
 }
 
+function weekTracks(theme: Theme, columns: number): string {
+  return `minmax(${theme.spacing(22.5)}, 1.4fr) repeat(${columns}, minmax(${theme.spacing(11)}, 1fr))`;
+}
+
 /** Grade de colaboradores por dia, com navegação por setas. */
 export function WeekGrid({ rows, dayLabels, onActivate }: WeekGridProps): JSX.Element {
   const columns = dayLabels.length > 0 ? dayLabels : DAY_FALLBACK;
@@ -64,12 +70,12 @@ export function WeekGrid({ rows, dayLabels, onActivate }: WeekGridProps): JSX.El
     <Box role="grid" aria-label="Escala semanal" sx={{ overflowX: 'auto' }}>
       <Box
         role="row"
-        sx={{
+        sx={(theme) => ({
           display: 'grid',
-          gridTemplateColumns: `minmax(180px, 1.4fr) repeat(${columns.length}, minmax(88px, 1fr))`,
+          gridTemplateColumns: weekTracks(theme, columns.length),
           gap: 1,
           mb: 1,
-        }}
+        })}
       >
         <Box role="columnheader" />
         {columns.map((label) => (
@@ -77,7 +83,11 @@ export function WeekGrid({ rows, dayLabels, onActivate }: WeekGridProps): JSX.El
             key={label}
             role="columnheader"
             component="span"
-            sx={{ textAlign: 'center', fontWeight: 600, color: 'text.secondary' }}
+            sx={{
+              textAlign: 'center',
+              fontWeight: typography.scale.bodyStrong.fontWeight,
+              color: 'text.secondary',
+            }}
           >
             {label}
           </Typography>
@@ -87,16 +97,18 @@ export function WeekGrid({ rows, dayLabels, onActivate }: WeekGridProps): JSX.El
         <Box
           key={row.id}
           role="row"
-          sx={{
+          sx={(theme) => ({
             display: 'grid',
-            gridTemplateColumns: `minmax(180px, 1.4fr) repeat(${columns.length}, minmax(88px, 1fr))`,
+            gridTemplateColumns: weekTracks(theme, columns.length),
             gap: 1,
             alignItems: 'center',
             mb: 1,
-          }}
+          })}
         >
           <Box role="rowheader">
-            <Typography sx={{ fontWeight: 600 }}>{row.name}</Typography>
+            <Typography sx={{ fontWeight: typography.scale.bodyStrong.fontWeight }}>
+              {row.name}
+            </Typography>
             {row.detail !== undefined && (
               <Typography variant="body2" color="text.secondary">
                 {row.detail}

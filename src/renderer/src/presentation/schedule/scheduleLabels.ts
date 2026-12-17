@@ -64,6 +64,21 @@ export function assignmentMeta(assignment: DayAssignment): { readonly label: str
   return { label: ASSIGNMENT_LABEL[assignment] };
 }
 
+/** Texto curto da célula: carga do dia, Folga ou Rotativa. Férias e INSS ficam com o nome. */
+export function scheduleCellLabel(assignment: DayAssignment): string {
+  const kind = assignmentKind(assignment);
+  if (kind === 'work') {
+    return '8h24';
+  }
+  if (kind === 'restFixed') {
+    return 'Folga';
+  }
+  if (kind === 'restRotating') {
+    return 'Rotativa';
+  }
+  return assignmentMeta(assignment).label;
+}
+
 export function assignmentLegend(): readonly {
   readonly assignment: DayAssignment;
   readonly label: string;

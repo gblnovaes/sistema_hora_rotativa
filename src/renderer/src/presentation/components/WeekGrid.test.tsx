@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { colorModes } from '@presentation/theme/tokens';
 import { renderWithTheme } from './renderWithTheme';
 import { WeekGrid, type WeekGridRow } from './WeekGrid';
 
@@ -59,6 +60,27 @@ describe('WeekGrid', () => {
       key: 'ArrowLeft',
     });
     expect(below).toHaveFocus();
+    fireEvent.keyDown(below, { key: 'ArrowUp' });
+    expect(first).toHaveFocus();
+  });
+
+  it('traceja em âmbar só a folga rotativa', () => {
+    renderWithTheme(<WeekGrid rows={ROWS} dayLabels={['Seg', 'Ter']} />);
+    expect(screen.getByRole('gridcell', { name: 'Ana, terça: rotativa' })).toHaveStyle({
+      borderTopStyle: 'dashed',
+      borderTopColor: colorModes.light.amber,
+    });
+    expect(screen.getByRole('gridcell', { name: 'Ana, segunda: trabalho' })).toHaveStyle({
+      borderTopStyle: 'solid',
+      borderTopColor: colorModes.light.line,
+    });
+  });
+
+  it('usa Seg a Dom quando a semana não traz rótulos', () => {
+    renderWithTheme(<WeekGrid rows={ROWS} dayLabels={[]} />);
+    for (const day of ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']) {
+      expect(screen.getByRole('columnheader', { name: day })).toBeInTheDocument();
+    }
   });
 
   it('ativa a célula de trabalho com clique', () => {
