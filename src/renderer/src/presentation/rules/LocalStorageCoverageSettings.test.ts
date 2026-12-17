@@ -28,7 +28,12 @@ describe('LocalStorageCoverageSettings', () => {
   it('grava e relê o piso de cada unidade', async () => {
     const store = new LocalStorageCoverageSettings(new MapStorage());
     const settings = {
-      minimumByUnit: { [Unit.Administrativo]: 2, [Unit.Mooca]: 4 },
+      minimumByUnit: {
+        [Unit.Administrativo]: 2,
+        [Unit.Mooca]: 4,
+        [Unit.Loja485]: 0,
+        [Unit.Loja680]: 0,
+      },
     };
     await store.save(settings);
     expect(await store.load()).toEqual(settings);
@@ -42,6 +47,16 @@ describe('LocalStorageCoverageSettings', () => {
     );
 
     storage.seed(KEY, JSON.stringify({ minimumByUnit: { [Unit.Mooca]: 3 } }));
+    expect(await new LocalStorageCoverageSettings(storage).load()).toEqual(
+      DEFAULT_COVERAGE_SETTINGS,
+    );
+
+    storage.seed(
+      KEY,
+      JSON.stringify({
+        minimumByUnit: { [Unit.Administrativo]: 2, [Unit.Mooca]: 4 },
+      }),
+    );
     expect(await new LocalStorageCoverageSettings(storage).load()).toEqual(
       DEFAULT_COVERAGE_SETTINGS,
     );

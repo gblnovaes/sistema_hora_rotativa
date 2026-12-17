@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { resolveDebugMode } from '@shared/debugMode';
 import { IpcChannel, type AppInfo } from '@shared/ipc';
 import { openDatabase } from '@infrastructure/persistence/Database';
 import { PinoLogger } from '@infrastructure/observability/PinoLogger';
@@ -48,7 +49,11 @@ function bootstrap(): void {
   const logger = PinoLogger.create(isDev ? 'debug' : 'info');
 
   ipcMain.handle(IpcChannel.AppGetInfo, (): AppInfo => {
-    return { name: app.getName(), version: app.getVersion() };
+    return {
+      name: app.getName(),
+      version: app.getVersion(),
+      debug: resolveDebugMode(process.env['HORA_ROTATIVA_DEBUG']),
+    };
   });
 
   // A persistência (SQLite, módulo nativo) não deve derrubar o app se faltar.

@@ -40,6 +40,10 @@ export interface WeeklyScheduleState {
   readonly savedAt: string | null;
   /** O cadastro mudou depois de a escala ser salva. */
   readonly outdated: boolean;
+  /** A escala aberta veio da planilha. */
+  readonly imported: boolean;
+  /** Aviso sobre a semana importada ou sobre unidades sem regra. */
+  readonly notice: string | null;
   /** Mudança esperando o "sim" do usuário; `null` quando não há nenhuma. */
   readonly pending: PendingChange | null;
 }
@@ -65,6 +69,8 @@ export class WeeklyScheduleViewModel {
       error: null,
       savedAt: null,
       outdated: false,
+      imported: false,
+      notice: null,
       pending: null,
     }));
   }
@@ -213,6 +219,8 @@ export class WeeklyScheduleViewModel {
       selectedIndex: resetSelection ? 0 : state.selectedIndex,
       savedAt: schedule.savedAt,
       outdated: schedule.outdated,
+      imported: schedule.imported === true,
+      notice: schedule.notice ?? null,
       loading: false,
       error: null,
     }));

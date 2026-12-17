@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Unit } from '@domain/scheduling/Unit';
 import type { StorageLike } from '@presentation/employees/LocalStorageEmployeeDirectory';
+import { DEFAULT_COVERAGE_SETTINGS } from './coverageSettings';
 import { LocalStorageCoverageSettings } from './LocalStorageCoverageSettings';
 import { RulesViewModel } from './RulesViewModel';
 
@@ -24,10 +25,7 @@ describe('RulesViewModel', () => {
     await vm.load();
 
     expect(vm.store.getState().loading).toBe(false);
-    expect(vm.store.getState().minimumByUnit).toEqual({
-      [Unit.Administrativo]: 1,
-      [Unit.Mooca]: 1,
-    });
+    expect(vm.store.getState().minimumByUnit).toEqual(DEFAULT_COVERAGE_SETTINGS.minimumByUnit);
     expect(vm.store.getState().shifts.map((shift) => shift.net)).toEqual(['8h24', '6h00']);
     expect(vm.store.getState().rules.map((rule) => rule.id)).toEqual([
       'R1',
@@ -41,7 +39,12 @@ describe('RulesViewModel', () => {
   it('grava um piso válido e o relê', async () => {
     const vm = viewModel();
     await vm.save({
-      minimumByUnit: { [Unit.Administrativo]: 0, [Unit.Mooca]: 3 },
+      minimumByUnit: {
+        [Unit.Administrativo]: 0,
+        [Unit.Mooca]: 3,
+        [Unit.Loja485]: 0,
+        [Unit.Loja680]: 0,
+      },
     });
 
     expect(vm.store.getState().error).toBeNull();
@@ -57,7 +60,12 @@ describe('RulesViewModel', () => {
     const vm = viewModel();
     await vm.load();
     await vm.save({
-      minimumByUnit: { [Unit.Administrativo]: -1, [Unit.Mooca]: 1 },
+      minimumByUnit: {
+        [Unit.Administrativo]: -1,
+        [Unit.Mooca]: 1,
+        [Unit.Loja485]: 0,
+        [Unit.Loja680]: 0,
+      },
     });
 
     expect(vm.store.getState().error).toMatch(/inteiro não negativo/);

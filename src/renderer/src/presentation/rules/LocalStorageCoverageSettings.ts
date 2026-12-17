@@ -1,4 +1,4 @@
-import { Unit } from '@domain/scheduling/Unit';
+import { hasSchedulePolicy, Unit } from '@domain/scheduling/Unit';
 import type { StorageLike } from '@presentation/employees/LocalStorageEmployeeDirectory';
 import {
   DEFAULT_COVERAGE_SETTINGS,
@@ -26,13 +26,18 @@ function parse(raw: string | null): CoverageSettings {
       return DEFAULT_COVERAGE_SETTINGS;
     }
     const record = minimums as Record<string, unknown>;
-    const minimumByUnit = {} as Record<Unit, number>;
+    const minimumByUnit = { ...DEFAULT_COVERAGE_SETTINGS.minimumByUnit };
     for (const unit of Object.values(Unit)) {
       const value = record[unit];
-      if (!isMinimum(value)) {
-        return DEFAULT_COVERAGE_SETTINGS;
+      if (hasSchedulePolicy(unit)) {
+        // Unidade com regra precisa de um piso válido. Sem ele, o arquivo inteiro volta ao padrão.
+        if (!isMinimum(value)) {
+          return DEFAULT_COVERAGE_SETTINGS;
+        }
+        minimumByUnit[unit] = value;
+      } else if (isMinimum(value)) {
+        minimumByUnit[unit] = value;
       }
-      minimumByUnit[unit] = value;
     }
     return { minimumByUnit };
   } catch {

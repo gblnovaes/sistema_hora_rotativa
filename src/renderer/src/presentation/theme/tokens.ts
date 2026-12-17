@@ -3,8 +3,8 @@
  *
  * Paleta índigo baseada no dashboard de referência: sidebar índigo sólida,
  * fundo cinza muito claro, cards brancos arredondados, gráficos em gradiente índigo.
- * As três cores de domínio (trabalho, folga fixa, folga rotativa) são usadas na
- * grade de escala e mantêm contraste AA sobre o fundo.
+ * As cores de domínio (trabalho, folgas, férias e INSS) são usadas na
+ * grade de escala e mantêm contraste sobre o fundo.
  */
 
 export const palette = {
@@ -48,6 +48,8 @@ export const palette = {
     work: '#5468d8',
     fixedRest: '#8a94a6',
     rotatingRest: '#e8a13b',
+    vacation: '#2f7f9f',
+    inss: '#8d3d52',
   },
 } as const;
 

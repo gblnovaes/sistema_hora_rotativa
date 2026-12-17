@@ -1,7 +1,14 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { Employee } from '@domain/scheduling/Employee';
+import { isKnownUnit } from '@domain/scheduling/Unit';
 import type { DiagnosticsSink } from '@presentation/diagnostics/diagnosticsTypes';
-import type { EmployeeDirectory, EmployeeRecord } from './employeeDirectory';
+import { isUnitId } from '@presentation/units/unitCatalog';
+import {
+  departmentOf,
+  unitsOf,
+  type EmployeeDirectory,
+  type EmployeeRecord,
+} from './employeeDirectory';
 
 export interface EmployeesState {
   readonly employees: readonly EmployeeRecord[];
@@ -65,13 +72,52 @@ export class EmployeesViewModel {
   }
 
   private normalize(record: EmployeeRecord): EmployeeRecord {
-    const employee = Employee.create(record);
+    const units = this.unitsFrom(record);
+    const primary = units[0];
+    if (primary === undefined) {
+      throw new Error('Escolha ao menos uma unidade');
+    }
+    const checked = isKnownUnit(primary)
+      ? Employee.create({ registration: record.registration, name: record.name, unit: primary })
+      : this.identity(record);
     const normalized = {
-      registration: employee.registration,
-      name: employee.name,
-      unit: employee.unit,
+      registration: checked.registration,
+      name: checked.name,
+      unit: primary,
+      department: departmentOf(record),
+      ...(units.length > 1 ? { units } : {}),
     };
     return record.shift === undefined ? normalized : { ...normalized, shift: record.shift };
+  }
+
+  /** O domínio só conhece as unidades com id fixo. As demais passam pela mesma checagem de nome. */
+  private identity(record: EmployeeRecord): { registration: string; name: string } {
+    const registration = record.registration.trim();
+    const name = record.name.trim();
+    if (registration.length === 0) {
+      throw new Error('Matrícula do colaborador é obrigatória');
+    }
+    if (name.length === 0) {
+      throw new Error('Nome do colaborador é obrigatório');
+    }
+    return { registration, name };
+  }
+
+  /** Principal na frente. Lista vazia ou id inválido recusa o cadastro. */
+  private unitsFrom(record: EmployeeRecord): readonly string[] {
+    const ordered: string[] = [];
+    for (const unit of unitsOf(record)) {
+      if (!isUnitId(unit)) {
+        throw new Error('Unidade desconhecida');
+      }
+      if (!ordered.includes(unit)) {
+        ordered.push(unit);
+      }
+    }
+    if (ordered.length === 0) {
+      throw new Error('Escolha ao menos uma unidade');
+    }
+    return ordered;
   }
 
   private sorted(employees: readonly EmployeeRecord[]): readonly EmployeeRecord[] {

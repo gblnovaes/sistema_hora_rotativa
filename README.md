@@ -1,16 +1,16 @@
-# Sistema Hora Rotativa
+# Nexora
 
 Aplicativo desktop (Electron) que **distribui as folgas semanais entre colaboradores** de forma justa, respeitando as regras de escala, e apresenta o resultado em um dashboard corporativo.
 
 ## Regras de negócio
 
-| #   | Regra                                                                       |
-| --- | --------------------------------------------------------------------------- |
-| R1  | Todo colaborador tem **2 folgas por semana**.                               |
-| R2  | **Grupo A**: folgas fixas no **sábado e domingo**.                          |
-| R3  | **Grupo B**: folga fixa no **domingo** + **1 folga rotativa** na semana.    |
-| R4  | Todos trabalham **42h semanais líquidas**, sem contar os dias de folga.     |
-| R5  | **1h de almoço por dia trabalhado não conta** nas 42h.                      |
+| #   | Regra                                                                    |
+| --- | ------------------------------------------------------------------------ |
+| R1  | Todo colaborador tem **2 folgas por semana**.                            |
+| R2  | **Grupo A**: folgas fixas no **sábado e domingo**.                       |
+| R3  | **Grupo B**: folga fixa no **domingo** + **1 folga rotativa** na semana. |
+| R4  | Todos trabalham **42h semanais líquidas**, sem contar os dias de folga.  |
+| R5  | **1h de almoço por dia trabalhado não conta** nas 42h.                   |
 
 Derivado: 5 dias trabalhados → **8h24 líquidas/dia** (504 min), 9h24 de presença com almoço.
 

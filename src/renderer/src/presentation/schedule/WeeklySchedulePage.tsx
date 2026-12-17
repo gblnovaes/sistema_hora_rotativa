@@ -16,11 +16,17 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material';
+import type { WeekDay } from '@domain/scheduling/WeekDay';
 import { SectionHeader } from '@presentation/components/SectionHeader';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { LocalStorageEmployeeDirectory } from '@presentation/employees/LocalStorageEmployeeDirectory';
 import { LocalStorageCoverageSettings } from '@presentation/rules/LocalStorageCoverageSettings';
 import { sessionDiagnostics } from '@presentation/diagnostics/SessionDiagnostics';
+import {
+  employeeSelection,
+  selectEmployee,
+  selectUnit,
+} from '@presentation/layout/employeeSelection';
 import { LocalScheduleGateway } from './LocalScheduleGateway';
 import { LocalStorageScheduleStore } from './LocalStorageScheduleStore';
 import { confirmationCopy } from './confirmationCopy';
@@ -33,6 +39,7 @@ import type { ScheduleWeekView } from './scheduleGateway';
 import { PeriodOverview } from './PeriodOverview';
 import { savedAtLabel, weekRangeLabel, weekTabLabel } from './weekLabels';
 import { assignmentLegend, assignmentMeta } from './scheduleLabels';
+import { visibleScheduleRows } from './visibleSchedule';
 import { WeekGrid } from './WeekGrid';
 
 const LEGEND = assignmentLegend();
@@ -59,9 +66,33 @@ export function WeeklySchedulePage(): JSX.Element {
   const horizonWeeks = useStore(viewModel.store, (state) => state.horizonWeeks);
   const savedAt = useStore(viewModel.store, (state) => state.savedAt);
   const outdated = useStore(viewModel.store, (state) => state.outdated);
+  const imported = useStore(viewModel.store, (state) => state.imported);
+  const notice = useStore(viewModel.store, (state) => state.notice);
   const pending = useStore(viewModel.store, (state) => state.pending);
   const selected = weeks[selectedIndex];
   const rows = selected?.rows ?? [];
+  const picked = useStore(employeeSelection, (state) => state.employee);
+  const unitId = useStore(employeeSelection, (state) => state.unitId);
+  const unitLabel = useStore(employeeSelection, (state) => state.unitName);
+  const scope = {
+    unitId,
+    registration: picked?.registration ?? null,
+  };
+  const visibleRows = visibleScheduleRows(rows, scope);
+  const overviewWeeks = weeks.map((week) => ({
+    ...week,
+    rows: visibleScheduleRows(week.rows, scope),
+  }));
+  const overviewHasRows = overviewWeeks.some((week) => week.rows.length > 0);
+  const pickedInPeriod =
+    picked !== null &&
+    weeks.some((week) => week.rows.some((row) => row.registration === picked.registration));
+  const pickedInUnit =
+    picked !== null &&
+    (unitId === null ||
+      weeks.some((week) =>
+        week.rows.some((row) => row.registration === picked.registration && row.unit === unitId),
+      ));
   const violations = selected?.violations ?? [];
   const loading = useStore(viewModel.store, (state) => state.loading);
   const error = useStore(viewModel.store, (state) => state.error);
@@ -73,9 +104,9 @@ export function WeeklySchedulePage(): JSX.Element {
           Escala semanal
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Semana atual e semanas futuras, geradas a partir do cadastro deste computador. Na Mooca,
-          clique num dia de trabalho para levar a folga rotativa para lá. A escala fica salva neste
-          computador e toda alteração pede a sua confirmação.
+          Semana atual e semanas futuras, geradas a partir do cadastro deste computador. Nas
+          unidades com folga rotativa, clique num dia de trabalho para levar a folga para lá. A
+          escala fica salva neste computador e toda alteração pede a sua confirmação.
         </Typography>
       </Box>
 
@@ -86,7 +117,7 @@ export function WeeklySchedulePage(): JSX.Element {
               ? 'Gerando escala…'
               : selected === undefined
                 ? 'Semana'
-                : `Semana ${weekRangeLabel(selected.startDate)} (${rows.length})`
+                : `Semana ${weekRangeLabel(selected.startDate)} (${visibleRows.length})`
           }
           action={
             <Stack direction="row" spacing={2} alignItems="center">
@@ -94,7 +125,7 @@ export function WeeklySchedulePage(): JSX.Element {
                 size="small"
                 exclusive
                 value={horizonWeeks}
-                disabled={loading}
+                disabled={loading || imported}
                 aria-label="Período planejado"
                 onChange={(_, weeks: number | null) => {
                   if (weeks !== null) {
@@ -132,7 +163,7 @@ export function WeeklySchedulePage(): JSX.Element {
               <Tab
                 key={week.index}
                 value={week.index}
-                label={weekTabLabel(week.index, week.startDate)}
+                label={weekTabLabel(week.index, week.startDate, week.imported === true)}
               />
             ))}
           </Tabs>
@@ -160,6 +191,11 @@ export function WeeklySchedulePage(): JSX.Element {
           })}
         </Stack>
 
+        {notice !== null && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            {notice}
+          </Alert>
+        )}
         {savedAt !== null && (
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
             {`Escala salva em ${savedAtLabel(savedAt)}.`}
@@ -181,15 +217,58 @@ export function WeeklySchedulePage(): JSX.Element {
             {violations.join(' ')}
           </Alert>
         )}
+        {unitId !== null && picked === null && (
+          <Alert
+            severity="info"
+            sx={{ mb: 2 }}
+            action={
+              <Button color="inherit" size="small" onClick={() => selectUnit(null, null)}>
+                Ver todas
+              </Button>
+            }
+          >
+            {`Escala de ${unitLabel ?? 'unidade selecionada'}.`}
+          </Alert>
+        )}
+        {picked !== null && (
+          <Alert
+            severity="info"
+            sx={{ mb: 2 }}
+            action={
+              <Button color="inherit" size="small" onClick={() => selectEmployee(null)}>
+                Ver todos
+              </Button>
+            }
+          >
+            {`Escala de ${picked.name} · ${picked.unitName}.`}
+          </Alert>
+        )}
 
         {rows.length === 0 && !loading && error === null ? (
           <Typography variant="body2" color="text.secondary">
             Nenhum colaborador cadastrado. Inclua a equipe em Colaboradores para gerar a escala.
           </Typography>
-        ) : rows.length === 0 ? null : (
+        ) : visibleRows.length === 0 && picked !== null ? (
+          <Typography variant="body2" color="text.secondary">
+            {!pickedInPeriod
+              ? `${picked.name} não está na escala salva. Gere novamente para incluir o cadastro atual.`
+              : unitId !== null && !pickedInUnit
+                ? `${picked.name} não está na escala de ${unitLabel ?? 'esta unidade'}.`
+                : `${picked.name} não aparece nesta semana.`}
+          </Typography>
+        ) : visibleRows.length === 0 && unitId !== null ? (
+          <Typography variant="body2" color="text.secondary">
+            {`Nenhum colaborador de ${unitLabel ?? 'esta unidade'} nesta semana.`}
+          </Typography>
+        ) : visibleRows.length === 0 ? null : (
           <WeekGrid
-            rows={rows}
-            onMoveRest={(registration, day) => viewModel.requestMove(registration, day)}
+            rows={visibleRows}
+            {...(imported
+              ? {}
+              : {
+                  onMoveRest: (registration: string, day: WeekDay) =>
+                    viewModel.requestMove(registration, day),
+                })}
           />
         )}
       </SurfaceCard>
@@ -201,11 +280,11 @@ export function WeeklySchedulePage(): JSX.Element {
         onCancel={() => viewModel.cancel()}
       />
 
-      {weeks.length > 0 && rows.length > 0 && (
+      {overviewHasRows && (
         <SurfaceCard>
           <SectionHeader title="Visão do período" />
           <PeriodOverview
-            weeks={weeks}
+            weeks={overviewWeeks}
             selectedIndex={selectedIndex}
             onSelectWeek={(index) => viewModel.selectWeek(index)}
           />

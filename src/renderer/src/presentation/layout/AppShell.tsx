@@ -2,42 +2,63 @@ import type { ReactNode } from 'react';
 import {
   Avatar,
   Box,
-  InputBase,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Tooltip,
   Typography,
+  type SxProps,
+  type Theme,
 } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/GridView';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import ApartmentIcon from '@mui/icons-material/Apartment';
 import GroupIcon from '@mui/icons-material/Group';
 import RuleIcon from '@mui/icons-material/Rule';
 import InsightsIcon from '@mui/icons-material/Insights';
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import LogoutIcon from '@mui/icons-material/Logout';
-import SearchIcon from '@mui/icons-material/Search';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import { IconButton } from '@mui/material';
 import { palette } from '@presentation/theme/tokens';
+import { roleLabel, type SessionUser } from '@presentation/auth/account';
+import { initials } from '@presentation/auth/displayName';
+import { EmployeeByUnitMenu } from './EmployeeByUnitMenu';
 
 const SIDEBAR_WIDTH = 236;
 
 export type PageKey =
-  'dashboard' | 'schedule' | 'employees' | 'rules' | 'balance' | 'spreadsheet' | 'diagnostics';
+  | 'dashboard'
+  | 'schedule'
+  | 'employees'
+  | 'users'
+  | 'units'
+  | 'rules'
+  | 'balance'
+  | 'spreadsheet'
+  | 'diagnostics';
 
-const navItems: { readonly label: string; readonly icon: ReactNode; readonly page: PageKey }[] = [
+const navItems: {
+  readonly label: string;
+  readonly icon: ReactNode;
+  readonly page: PageKey;
+  readonly adminOnly?: boolean;
+  readonly debugOnly?: boolean;
+}[] = [
   { label: 'Dashboard', icon: <DashboardIcon />, page: 'dashboard' },
   { label: 'Escala semanal', icon: <CalendarMonthIcon />, page: 'schedule' },
   { label: 'Colaboradores', icon: <GroupIcon />, page: 'employees' },
+  { label: 'Unidades', icon: <ApartmentIcon />, page: 'units' },
   { label: 'Regras e cobertura', icon: <RuleIcon />, page: 'rules' },
   { label: 'Equilíbrio', icon: <InsightsIcon />, page: 'balance' },
   { label: 'Importar / Exportar', icon: <SwapVertIcon />, page: 'spreadsheet' },
-  { label: 'Diagnóstico', icon: <MonitorHeartIcon />, page: 'diagnostics' },
+  { label: 'Acesso', icon: <ManageAccountsIcon />, page: 'users', adminOnly: true },
+  { label: 'Diagnóstico', icon: <MonitorHeartIcon />, page: 'diagnostics', debugOnly: true },
 ];
 
 interface AppShellProps {
@@ -45,6 +66,12 @@ interface AppShellProps {
   readonly onToggleMode: () => void;
   readonly activePage: PageKey;
   readonly onNavigate: (page: PageKey) => void;
+  /** Quando falso, o item Diagnóstico sai da navegação. */
+  readonly debug: boolean;
+  /** Master e Jordana. Os demais não veem o controle de acesso. */
+  readonly manageAccess: boolean;
+  readonly user: SessionUser;
+  readonly onLogout: () => void;
   readonly children: ReactNode;
 }
 
@@ -53,13 +80,23 @@ export function AppShell({
   onToggleMode,
   activePage,
   onNavigate,
+  debug,
+  manageAccess,
+  user,
+  onLogout,
   children,
 }: AppShellProps): JSX.Element {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
-      <Sidebar activePage={activePage} onNavigate={onNavigate} />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={onNavigate}
+        debug={debug}
+        manageAccess={manageAccess}
+        onLogout={onLogout}
+      />
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <Topbar mode={mode} onToggleMode={onToggleMode} />
+        <Topbar mode={mode} onToggleMode={onToggleMode} user={user} />
         <Box component="main" sx={{ p: 3, flex: 1 }}>
           {children}
         </Box>
@@ -71,15 +108,51 @@ export function AppShell({
 interface SidebarProps {
   readonly activePage: PageKey;
   readonly onNavigate: (page: PageKey) => void;
+  readonly debug: boolean;
+  readonly manageAccess: boolean;
+  readonly onLogout: () => void;
 }
 
-function Sidebar({ activePage, onNavigate }: SidebarProps): JSX.Element {
+function navItemSx(active: boolean): SxProps<Theme> {
+  return {
+    borderRadius: 2,
+    mb: 0.5,
+    flex: '0 0 auto',
+    color: active ? palette.brand.activePillText : palette.brand.onSidebarMuted,
+    bgcolor: active ? '#ffffff' : 'transparent',
+    '&.Mui-selected': { bgcolor: '#ffffff' },
+    '&.Mui-selected:hover': { bgcolor: '#ffffff' },
+    '&:hover': { bgcolor: active ? '#ffffff' : 'rgba(255,255,255,0.12)' },
+  } as const;
+}
+
+function Sidebar({
+  activePage,
+  onNavigate,
+  debug,
+  manageAccess,
+  onLogout,
+}: SidebarProps): JSX.Element {
+  const items = navItems.filter((item) => {
+    if (item.debugOnly === true && !debug) {
+      return false;
+    }
+    if (item.adminOnly === true && !manageAccess) {
+      return false;
+    }
+    return true;
+  });
   return (
     <Box
       component="nav"
       sx={{
         width: SIDEBAR_WIDTH,
         flexShrink: 0,
+        alignSelf: 'flex-start',
+        position: 'sticky',
+        top: 0,
+        height: '100vh',
+        overflow: 'hidden',
         bgcolor: palette.brand.sidebar,
         color: palette.brand.onSidebar,
         display: 'flex',
@@ -100,28 +173,20 @@ function Sidebar({ activePage, onNavigate }: SidebarProps): JSX.Element {
             fontWeight: 800,
           }}
         >
-          H
+          N
         </Box>
-        <Typography sx={{ fontWeight: 700, fontSize: 18 }}>Hora Rotativa</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: 18 }}>Nexora</Typography>
       </Box>
 
-      <List sx={{ mt: 2, flex: 1 }}>
-        {navItems.map((item) => {
+      <List sx={{ mt: 2, flex: 1, minHeight: 0, overflow: 'auto' }}>
+        {items.map((item) => {
           const active = activePage === item.page;
           return (
             <ListItemButton
               key={item.label}
               selected={active}
               onClick={() => onNavigate(item.page)}
-              sx={{
-                borderRadius: 2,
-                mb: 0.5,
-                color: active ? palette.brand.activePillText : palette.brand.onSidebarMuted,
-                bgcolor: active ? '#ffffff' : 'transparent',
-                '&.Mui-selected': { bgcolor: '#ffffff' },
-                '&.Mui-selected:hover': { bgcolor: '#ffffff' },
-                '&:hover': { bgcolor: 'rgba(255,255,255,0.12)' },
-              }}
+              sx={navItemSx(active)}
             >
               <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>{item.icon}</ListItemIcon>
               <ListItemText
@@ -133,12 +198,20 @@ function Sidebar({ activePage, onNavigate }: SidebarProps): JSX.Element {
         })}
       </List>
 
-      <ListItemButton sx={{ borderRadius: 2, color: palette.brand.onSidebarMuted }}>
-        <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
-          <LogoutIcon />
-        </ListItemIcon>
-        <ListItemText primary="Sair" primaryTypographyProps={{ fontSize: 14 }} />
-      </ListItemButton>
+      <Box
+        sx={{
+          mt: 1,
+          pt: 1,
+          borderTop: '1px solid rgba(255,255,255,0.18)',
+        }}
+      >
+        <ListItemButton sx={navItemSx(false)} onClick={onLogout} aria-label="Sair da conta">
+          <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
+            <LogoutIcon />
+          </ListItemIcon>
+          <ListItemText primary="Sair" primaryTypographyProps={{ fontSize: 14, fontWeight: 500 }} />
+        </ListItemButton>
+      </Box>
     </Box>
   );
 }
@@ -146,9 +219,10 @@ function Sidebar({ activePage, onNavigate }: SidebarProps): JSX.Element {
 interface TopbarProps {
   readonly mode: 'light' | 'dark';
   readonly onToggleMode: () => void;
+  readonly user: SessionUser;
 }
 
-function Topbar({ mode, onToggleMode }: TopbarProps): JSX.Element {
+function Topbar({ mode, onToggleMode, user }: TopbarProps): JSX.Element {
   return (
     <Box
       sx={{
@@ -157,25 +231,10 @@ function Topbar({ mode, onToggleMode }: TopbarProps): JSX.Element {
         gap: 2,
         px: 3,
         py: 2,
+        minWidth: 0,
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          bgcolor: 'background.paper',
-          borderRadius: 999,
-          px: 2,
-          py: 1,
-          width: 320,
-          maxWidth: '40%',
-          boxShadow: '0 1px 3px rgba(34,43,69,0.06)',
-        }}
-      >
-        <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-        <InputBase placeholder="Buscar colaborador…" sx={{ fontSize: 14, flex: 1 }} />
-      </Box>
+      <EmployeeByUnitMenu />
 
       <Box sx={{ flex: 1 }} />
 
@@ -187,7 +246,7 @@ function Topbar({ mode, onToggleMode }: TopbarProps): JSX.Element {
       <IconButton aria-label="Notificações">
         <NotificationsNoneIcon />
       </IconButton>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
         <Avatar
           sx={{
             width: 34,
@@ -197,9 +256,16 @@ function Topbar({ mode, onToggleMode }: TopbarProps): JSX.Element {
             fontSize: 14,
           }}
         >
-          GN
+          {initials(user.name)}
         </Avatar>
-        <Typography sx={{ fontSize: 14, fontWeight: 600 }}>Gabriel Novaes</Typography>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography noWrap sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.2, maxWidth: 180 }}>
+            {user.name}
+          </Typography>
+          <Typography sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.2 }}>
+            {roleLabel(user.role)}
+          </Typography>
+        </Box>
       </Box>
     </Box>
   );

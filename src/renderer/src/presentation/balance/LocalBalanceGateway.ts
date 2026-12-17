@@ -2,7 +2,7 @@ import { CoveragePolicy } from '@domain/scheduling/CoveragePolicy';
 import { Employee } from '@domain/scheduling/Employee';
 import { FairRotationScheduler } from '@domain/scheduling/FairRotationScheduler';
 import { RotationHistory } from '@domain/scheduling/RotationHistory';
-import { policyOf, type Unit } from '@domain/scheduling/Unit';
+import { hasSchedulePolicy, isKnownUnit, policyOf, type Unit } from '@domain/scheduling/Unit';
 import { WEEK_DAYS, type WeekDay } from '@domain/scheduling/WeekDay';
 import type { EmployeeDirectory } from '@presentation/employees/employeeDirectory';
 import type { CoverageSettingsStore } from '@presentation/rules/coverageSettings';
@@ -26,7 +26,18 @@ export class LocalBalanceGateway implements BalanceGateway {
     }
 
     const records = await this.directory.list();
-    const employees = records.map((record) => Employee.create(record));
+    const employees = records.flatMap((record) => {
+      if (!isKnownUnit(record.unit) || !hasSchedulePolicy(record.unit)) {
+        return [];
+      }
+      return [
+        Employee.create({
+          registration: record.registration,
+          name: record.name,
+          unit: record.unit,
+        }),
+      ];
+    });
     const coverage = await this.coverage();
 
     let history = RotationHistory.empty();
@@ -68,7 +79,7 @@ export class LocalBalanceGateway implements BalanceGateway {
 function spreadOf(rows: readonly BalanceRow[]): number {
   const byUnit = new Map<Unit, BalanceRow[]>();
   for (const row of rows) {
-    if (policyOf(row.unit).rotatingRestCount === 0) {
+    if (!hasSchedulePolicy(row.unit) || policyOf(row.unit).rotatingRestCount === 0) {
       continue;
     }
     const group = byUnit.get(row.unit) ?? [];

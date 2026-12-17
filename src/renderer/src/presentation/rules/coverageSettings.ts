@@ -13,6 +13,9 @@ export const DEFAULT_COVERAGE_SETTINGS: CoverageSettings = {
   minimumByUnit: {
     [Unit.Administrativo]: 1,
     [Unit.Mooca]: 1,
+    // Mesma regra da Mooca. O piso 0 não impede a folga rotativa.
+    [Unit.Loja485]: 0,
+    [Unit.Loja680]: 0,
   },
 };
 

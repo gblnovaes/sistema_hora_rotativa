@@ -11,6 +11,12 @@ describe('DayAssignment', () => {
   it('não trata trabalho como folga', () => {
     expect(isRest(DayAssignment.Work)).toBe(false);
   });
+
+  it('trata a folga da planilha como folga e deixa férias e INSS de fora', () => {
+    expect(isRest(DayAssignment.Rest)).toBe(true);
+    expect(isRest(DayAssignment.Vacation)).toBe(false);
+    expect(isRest(DayAssignment.Inss)).toBe(false);
+  });
 });
 
 describe('WeekDay', () => {

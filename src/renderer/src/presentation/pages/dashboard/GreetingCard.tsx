@@ -4,10 +4,17 @@ import { palette } from '@presentation/theme/tokens';
 interface GreetingCardProps {
   readonly name: string;
   readonly summary: string;
+  readonly actionLabel: string;
+  readonly onOpenSchedule: () => void;
 }
 
 /** Cabeçalho de boas-vindas, no lugar do "Hello Grace!" do modelo. */
-export function GreetingCard({ name, summary }: GreetingCardProps): JSX.Element {
+export function GreetingCard({
+  name,
+  summary,
+  actionLabel,
+  onOpenSchedule,
+}: GreetingCardProps): JSX.Element {
   return (
     <Box
       sx={{
@@ -30,6 +37,7 @@ export function GreetingCard({ name, summary }: GreetingCardProps): JSX.Element 
         </Typography>
         <Button
           variant="contained"
+          onClick={onOpenSchedule}
           sx={{
             mt: 2.5,
             bgcolor: '#ffffff',
@@ -38,7 +46,7 @@ export function GreetingCard({ name, summary }: GreetingCardProps): JSX.Element 
             '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' },
           }}
         >
-          Gerar escala da semana
+          {actionLabel}
         </Button>
       </Box>
       <WeekMotif />

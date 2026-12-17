@@ -1,10 +1,12 @@
+import * as XLSX from 'xlsx';
 import { describe, expect, it } from 'vitest';
 import { DayAssignment } from '@domain/scheduling/DayAssignment';
 import { Unit } from '@domain/scheduling/Unit';
 import { WEEK_DAYS, WeekDay } from '@domain/scheduling/WeekDay';
 import type { ScheduleWeekView } from '@presentation/schedule/scheduleGateway';
 import { parseCsv } from './csv';
-import { buildScheduleCsv, parseScheduleCsv } from './scheduleCsv';
+import { readXlsxSheets } from './readWorkbook';
+import { buildScheduleCsv, parseScheduleCsv, parseScheduleSheets } from './scheduleCsv';
 
 const BASE = `ESCALA DE TRABALHO — JORNADA 5x2,,,,,,,,,,
 Período de 08/11/2026 a 14/11/2026,,,,,,,,,,
@@ -115,6 +117,187 @@ describe('parseScheduleCsv', () => {
     expect(result.employees).toHaveLength(2);
   });
 });
+
+describe('parseScheduleSheets', () => {
+  it('lê o Excel 5x2: abas, horário no cabeçalho, setor, férias, INSS e matrícula repetida', () => {
+    const result = parseScheduleSheets(readXlsxSheets(sampleWorkbook()));
+
+    expect(result.unitLocked).toBe(true);
+    expect(result.periodStart).toBe('2026-12-13');
+    expect(result.dayOrder[0]).toBe(WeekDay.Sunday);
+    expect(result.employees.map((employee) => employee.registration)).toEqual([
+      '1315',
+      '20',
+      '10',
+      '11',
+      '132 F',
+    ]);
+    expect(result.employees.find((employee) => employee.registration === '1315')).toMatchObject({
+      name: 'Ana Costa',
+      unit: Unit.Administrativo,
+      shift: '08:00h as 17:24h',
+    });
+    expect(result.daysByRegistration['1315']?.[WeekDay.Sunday]).toBe(DayAssignment.FixedRest);
+    expect(result.daysByRegistration['20']?.[WeekDay.Monday]).toBe(DayAssignment.Vacation);
+    expect(result.employees.find((employee) => employee.registration === '10')).toMatchObject({
+      name: 'Caio',
+      unit: Unit.Mooca,
+    });
+    expect(result.employees.find((employee) => employee.registration === '10')?.shift).toContain(
+      '08:00h as 17:24h',
+    );
+    expect(result.employees.find((employee) => employee.registration === '10')?.shift).toContain(
+      '08:00h as 14:00h',
+    );
+    expect(result.daysByRegistration['10']?.[WeekDay.Monday]).toBe(DayAssignment.Work);
+    expect(result.daysByRegistration['10']?.[WeekDay.Tuesday]).toBe(DayAssignment.RotatingRest);
+    expect(result.daysByRegistration['11']?.[WeekDay.Sunday]).toBe(DayAssignment.Inss);
+    expect(result.employees.find((employee) => employee.registration === '132 F')).toMatchObject({
+      unit: Unit.Loja485,
+    });
+    expect(result.daysByRegistration['132 F']?.[WeekDay.Sunday]).toBe(DayAssignment.FixedRest);
+    expect(result.daysByRegistration['132 F']?.[WeekDay.Wednesday]).toBe(
+      DayAssignment.RotatingRest,
+    );
+    expect(result.issues.map((issue) => issue.message).join(' ')).toMatch(/já é Caio/);
+    expect(result.issues.map((issue) => issue.message).join(' ')).not.toMatch(/Orienta/);
+  });
+});
+
+function sampleWorkbook(): ArrayBuffer {
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    book,
+    XLSX.utils.aoa_to_sheet([
+      ['ESCALA DE TRABALHO 5x2 — ADMINISTRATIVO'],
+      ['Período de 13/12/2026 a 19/12/2026'],
+      [],
+      [
+        'Nº',
+        'Colaborador',
+        'Horário / Turno',
+        'Domingo',
+        'Segunda',
+        'Terça',
+        'Quarta',
+        'Quinta',
+        'Sexta',
+        'Sábado',
+        'Total de folgas',
+      ],
+      ['', 'Financeiro'],
+      [
+        1315,
+        'Ana Costa',
+        '08:00h as 17:24h',
+        'Folga',
+        'Trabalho',
+        'Trabalho',
+        'Trabalho',
+        'Trabalho',
+        'Trabalho',
+        'Folga',
+        2,
+      ],
+      [
+        20,
+        'Bia',
+        '08:00h as 17:24h',
+        'Férias',
+        'Férias',
+        'Férias',
+        'Férias',
+        'Férias',
+        'Férias',
+        'Férias',
+        0,
+      ],
+    ]),
+    'ADMINISTRATIVO',
+  );
+  XLSX.utils.book_append_sheet(
+    book,
+    XLSX.utils.aoa_to_sheet([
+      ['ESCALA DE TRABALHO 5x2 — MOOCA'],
+      ['Período de 13/12/2026 a 19/12/2026'],
+      [],
+      [
+        'Nº',
+        'Colaborador',
+        'Domingo',
+        'Segunda 08:00h as 17:24h',
+        'Terça 08:00h as 17:24h',
+        'Quarta 08:00h as 17:24h',
+        'Quinta 08:00h as 17:24h',
+        'Sexta 08:00h as 17:24h',
+        'Sábado 08:00h as 14:00h',
+        'Total de folgas',
+      ],
+      ['', 'Vendas'],
+      [10, 'Caio', 'Folga', 'Trabalha', 'Folga', 'Trabalho', 'Trabalho', 'Trabalho', 'Trabalho', 2],
+      [11, 'Dora', 'INSS', 'INSS', 'INSS', 'INSS', 'INSS', 'INSS', 'INSS'],
+    ]),
+    'MOOCA',
+  );
+  XLSX.utils.book_append_sheet(
+    book,
+    XLSX.utils.aoa_to_sheet([
+      ['ESCALA DE TRABALHO 5x2 — LOJA 485'],
+      ['Período de 13/12/2026 a 19/12/2026'],
+      [],
+      [
+        'Nº',
+        'Colaborador',
+        'Domingo',
+        'Segunda',
+        'Terça',
+        'Quarta',
+        'Quinta',
+        'Sexta',
+        'Sábado',
+        'Total de folgas',
+      ],
+      [
+        '132 F',
+        'Eva',
+        'Folga',
+        'Trabalho',
+        'Trabalho',
+        'Folga',
+        'Trabalho',
+        'Trabalho',
+        'Trabalho',
+        2,
+      ],
+      [
+        10,
+        'Outra Pessoa',
+        'Folga',
+        'Trabalho',
+        'Trabalho',
+        'Trabalho',
+        'Folga',
+        'Trabalho',
+        'Trabalho',
+        2,
+      ],
+    ]),
+    'LOJA 485',
+  );
+  XLSX.utils.book_append_sheet(
+    book,
+    XLSX.utils.aoa_to_sheet([['COMO UTILIZAR A PLANILHA']]),
+    'Orientações',
+  );
+  const written = XLSX.write(book, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer | Uint8Array;
+  if (written instanceof ArrayBuffer) {
+    return written;
+  }
+  return written.buffer.slice(
+    written.byteOffset,
+    written.byteOffset + written.byteLength,
+  ) as ArrayBuffer;
+}
 
 describe('buildScheduleCsv', () => {
   const shifts = new Map([['1', '08:00h as 14:00h']]);

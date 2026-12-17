@@ -76,7 +76,12 @@ describe('LocalBalanceGateway', () => {
         { registration: '2', name: 'Bruno', unit: Unit.Mooca },
       ]),
       new FixedCoverage({
-        minimumByUnit: { [Unit.Administrativo]: 1, [Unit.Mooca]: 1 },
+        minimumByUnit: {
+          [Unit.Administrativo]: 1,
+          [Unit.Mooca]: 1,
+          [Unit.Loja485]: 0,
+          [Unit.Loja680]: 0,
+        },
       }),
     );
 

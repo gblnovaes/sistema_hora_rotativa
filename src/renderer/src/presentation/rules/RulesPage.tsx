@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
-import { Unit } from '@domain/scheduling/Unit';
+import { scheduledUnits, Unit } from '@domain/scheduling/Unit';
 import { SectionHeader } from '@presentation/components/SectionHeader';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
-import { UNIT_LABEL } from '@presentation/schedule/scheduleLabels';
+import { unitDisplayName } from '@presentation/schedule/scheduleLabels';
+import { useUnitCatalog } from '@presentation/units/useUnitCatalog';
 import { sessionDiagnostics } from '@presentation/diagnostics/SessionDiagnostics';
 import { LocalStorageCoverageSettings } from './LocalStorageCoverageSettings';
 import { RulesViewModel } from './RulesViewModel';
 
-const UNITS = [Unit.Administrativo, Unit.Mooca] as const;
+const UNITS = scheduledUnits();
 
 export function RulesPage(): JSX.Element {
   const viewModel = useMemo(
@@ -26,17 +27,19 @@ export function RulesPage(): JSX.Element {
   const rules = useStore(viewModel.store, (state) => state.rules);
   const error = useStore(viewModel.store, (state) => state.error);
   const saved = useStore(viewModel.store, (state) => state.saved);
+  const catalog = useUnitCatalog();
 
-  const [draft, setDraft] = useState<Record<Unit, string>>({
-    [Unit.Administrativo]: '1',
-    [Unit.Mooca]: '1',
-  });
+  const [draft, setDraft] = useState<Record<Unit, string>>(
+    () =>
+      Object.fromEntries(Object.values(Unit).map((unit) => [unit, '0'])) as Record<Unit, string>,
+  );
 
   useEffect(() => {
-    setDraft({
-      [Unit.Administrativo]: String(minimumByUnit[Unit.Administrativo]),
-      [Unit.Mooca]: String(minimumByUnit[Unit.Mooca]),
-    });
+    setDraft(
+      Object.fromEntries(
+        Object.values(Unit).map((unit) => [unit, String(minimumByUnit[unit] ?? 0)]),
+      ) as Record<Unit, string>,
+    );
   }, [minimumByUnit]);
 
   const submit = async (): Promise<void> => {
@@ -120,7 +123,8 @@ export function RulesPage(): JSX.Element {
         />
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Quantas pessoas precisam estar trabalhando em cada dia útil da unidade. 0 não restringe.
-          Com uma só pessoa na Mooca, o piso 1 impede a folga rotativa — use 0 nesse caso.
+          Com uma só pessoa numa unidade com folga rotativa, o piso 1 impede essa folga — use 0
+          nesse caso.
         </Typography>
         {error !== null && (
           <Alert severity="error" sx={{ mb: 2 }}>
@@ -136,10 +140,13 @@ export function RulesPage(): JSX.Element {
           {UNITS.map((unit) => (
             <TextField
               key={unit}
-              label={UNIT_LABEL[unit]}
+              label={unitDisplayName(unit, catalog)}
               value={draft[unit]}
               onChange={(event) => setDraft({ ...draft, [unit]: event.target.value })}
-              inputProps={{ inputMode: 'numeric', 'aria-label': `Piso ${UNIT_LABEL[unit]}` }}
+              inputProps={{
+                inputMode: 'numeric',
+                'aria-label': `Piso ${unitDisplayName(unit, catalog)}`,
+              }}
               sx={{ width: 180 }}
             />
           ))}

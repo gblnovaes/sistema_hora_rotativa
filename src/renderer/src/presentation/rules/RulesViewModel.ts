@@ -1,5 +1,5 @@
 import { CoveragePolicy } from '@domain/scheduling/CoveragePolicy';
-import { Unit } from '@domain/scheduling/Unit';
+import { hasSchedulePolicy, Unit } from '@domain/scheduling/Unit';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { DiagnosticsSink } from '@presentation/diagnostics/diagnosticsTypes';
 import { adoptedShifts, type ShiftFact } from './adoptedShifts';
@@ -51,13 +51,21 @@ export class RulesViewModel {
   }
 
   async save(settings: CoverageSettings): Promise<void> {
+    let normalized: CoverageSettings;
     try {
-      CoveragePolicy.perUnit({ ...settings.minimumByUnit });
+      const minimumByUnit = { ...DEFAULT_COVERAGE_SETTINGS.minimumByUnit };
       for (const unit of Object.values(Unit)) {
-        if (settings.minimumByUnit[unit] === undefined) {
-          throw new RangeError('Informe o piso das duas unidades');
+        const value = settings.minimumByUnit[unit];
+        if (value === undefined) {
+          if (hasSchedulePolicy(unit)) {
+            throw new RangeError('Informe o piso das unidades com regra de folga');
+          }
+          continue;
         }
+        minimumByUnit[unit] = value;
       }
+      CoveragePolicy.perUnit(minimumByUnit);
+      normalized = { minimumByUnit };
     } catch (error) {
       this.diagnostics?.record({ level: 'warn', message: 'piso de cobertura recusado' });
       this.store.setState({
@@ -67,18 +75,18 @@ export class RulesViewModel {
       return;
     }
 
-    await this.settings.save(settings);
+    await this.settings.save(normalized);
     this.diagnostics?.increment('rules.saved');
     this.diagnostics?.record({
       level: 'info',
       message: 'piso de cobertura salvo',
       context: {
-        administrativo: settings.minimumByUnit[Unit.Administrativo],
-        mooca: settings.minimumByUnit[Unit.Mooca],
+        administrativo: normalized.minimumByUnit[Unit.Administrativo],
+        mooca: normalized.minimumByUnit[Unit.Mooca],
       },
     });
     this.store.setState({
-      minimumByUnit: settings.minimumByUnit,
+      minimumByUnit: normalized.minimumByUnit,
       error: null,
       saved: true,
     });

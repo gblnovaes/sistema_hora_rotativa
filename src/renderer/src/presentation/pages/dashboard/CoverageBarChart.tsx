@@ -3,7 +3,6 @@ import { palette } from '@presentation/theme/tokens';
 import type { CoverageBar } from './dashboardViewData';
 
 const CHART_HEIGHT = 128;
-const SCALE_MAX = 32;
 
 interface CoverageBarChartProps {
   readonly bars: readonly CoverageBar[];
@@ -12,12 +11,14 @@ interface CoverageBarChartProps {
 /**
  * Barras de cobertura por dia (colaboradores trabalhando). Gradiente índigo
  * vertical, valor acima e dia abaixo, no estilo do modelo de referência.
+ * A barra mais alta ocupa o gráfico inteiro, para a escala real não ser cortada.
  */
 export function CoverageBarChart({ bars }: CoverageBarChartProps): JSX.Element {
+  const scale = Math.max(1, ...bars.map((bar) => bar.working));
   return (
     <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.5, height: CHART_HEIGHT, mt: 1 }}>
       {bars.map((bar) => {
-        const height = Math.round((bar.working / SCALE_MAX) * CHART_HEIGHT);
+        const height = Math.round((bar.working / scale) * CHART_HEIGHT);
         return (
           <Box
             key={bar.day}

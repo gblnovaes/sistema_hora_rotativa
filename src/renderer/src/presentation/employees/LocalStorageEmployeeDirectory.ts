@@ -1,4 +1,4 @@
-import { Unit } from '@domain/scheduling/Unit';
+import { isUnitId } from '@presentation/units/unitCatalog';
 import type { EmployeeDirectory, EmployeeRecord } from './employeeDirectory';
 
 /** Subconjunto de `Storage` que o adaptador usa (facilita os testes). */
@@ -8,7 +8,6 @@ export interface StorageLike {
 }
 
 const DEFAULT_KEY = 'hora-rotativa.employees';
-const UNITS = new Set<string>(Object.values(Unit));
 
 function toRecord(value: unknown): EmployeeRecord | null {
   if (typeof value !== 'object' || value === null) {
@@ -19,16 +18,58 @@ function toRecord(value: unknown): EmployeeRecord | null {
     typeof raw['registration'] !== 'string' ||
     typeof raw['name'] !== 'string' ||
     typeof raw['unit'] !== 'string' ||
-    !UNITS.has(raw['unit'])
+    !isUnitId(raw['unit'])
   ) {
     return null;
   }
   const record = {
     registration: raw['registration'],
     name: raw['name'],
-    unit: raw['unit'] as Unit,
+    unit: raw['unit'],
   };
-  return typeof raw['shift'] === 'string' ? { ...record, shift: raw['shift'] } : record;
+  const withUnits = attachUnits(record, raw['units']);
+  if (withUnits === null) {
+    return null;
+  }
+  const withDepartment = attachDepartment(withUnits, raw['department']);
+  return typeof raw['shift'] === 'string'
+    ? { ...withDepartment, shift: raw['shift'] }
+    : withDepartment;
+}
+
+/** Ausente ou em branco não grava departamento; a tela mostra "Vazio". */
+function attachDepartment(record: EmployeeRecord, value: unknown): EmployeeRecord {
+  if (typeof value !== 'string') {
+    return record;
+  }
+  const department = value.trim();
+  return department.length === 0 ? record : { ...record, department };
+}
+
+/** `null` quando a lista existe e está inválida. Ausente ou com um só item não grava `units`. */
+function attachUnits(
+  record: EmployeeRecord,
+  value: unknown,
+): Pick<EmployeeRecord, 'registration' | 'name' | 'unit' | 'units'> | null {
+  if (value === undefined) {
+    return record;
+  }
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const units: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'string' || !isUnitId(item)) {
+      return null;
+    }
+    if (!units.includes(item)) {
+      units.push(item);
+    }
+  }
+  if (units.length === 0 || !units.includes(record.unit)) {
+    return null;
+  }
+  return units.length > 1 ? { ...record, units } : record;
 }
 
 /** Cadastro de colaboradores persistido em `localStorage` (ou outro `Storage`). */
@@ -46,9 +87,17 @@ export class LocalStorageEmployeeDirectory implements EmployeeDirectory {
     const all = this.read();
     const previous = all.find((item) => item.registration === record.registration);
     const others = all.filter((item) => item.registration !== record.registration);
-    // Editar nome/unidade na tela não apaga o horário que veio da planilha.
+    // Importar a planilha não manda departamento nem horário: os dois ficam.
+    const department = record.department ?? previous?.department;
     const shift = record.shift ?? previous?.shift;
-    this.write([...others, shift === undefined ? record : { ...record, shift }]);
+    let next = record;
+    if (department !== undefined) {
+      next = { ...next, department };
+    }
+    if (shift !== undefined) {
+      next = { ...next, shift };
+    }
+    this.write([...others, next]);
     return Promise.resolve();
   }
 

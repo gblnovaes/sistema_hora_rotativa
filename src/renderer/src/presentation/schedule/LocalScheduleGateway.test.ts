@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { DayAssignment } from '@domain/scheduling/DayAssignment';
 import { Unit } from '@domain/scheduling/Unit';
 import { WeekDay } from '@domain/scheduling/WeekDay';
-import type { EmployeeDirectory, EmployeeRecord } from '@presentation/employees/employeeDirectory';
+import {
+  EMPTY_DEPARTMENT,
+  type EmployeeDirectory,
+  type EmployeeRecord,
+} from '@presentation/employees/employeeDirectory';
 import type { CoverageSettings, CoverageSettingsStore } from '@presentation/rules/coverageSettings';
 import { LocalScheduleGateway } from './LocalScheduleGateway';
 import type { SavedSchedule, ScheduleStore } from './scheduleStore';
@@ -101,6 +105,25 @@ describe('LocalScheduleGateway', () => {
     );
   });
 
+  it('coloca na linha o departamento do cadastro, ou Vazio quando não há um', async () => {
+    const gateway = new LocalScheduleGateway(
+      new MemoryDirectory([
+        { registration: '3001', name: 'Rafael', unit: Unit.Mooca, department: 'Expedição' },
+        { registration: '2001', name: 'Camila', unit: Unit.Administrativo },
+      ]),
+      undefined,
+      new MemoryScheduleStore(),
+      TUESDAY,
+    );
+
+    const { weeks } = await gateway.generate(1);
+
+    expect(only(weeks).rows.map((row) => [row.registration, row.department])).toEqual([
+      ['2001', EMPTY_DEPARTMENT],
+      ['3001', 'Expedição'],
+    ]);
+  });
+
   it('planeja semanas seguidas a partir da segunda-feira da semana atual', async () => {
     const gateway = new LocalScheduleGateway(
       new MemoryDirectory([{ registration: '3001', name: 'Rafael', unit: Unit.Mooca }]),
@@ -136,6 +159,29 @@ describe('LocalScheduleGateway', () => {
     rests.slice(1).forEach((rest, index) => expect(rest).not.toBe(rests[index]));
   });
 
+  it('aplica na Loja 485 a mesma folga da Mooca: domingo fixo e uma rotativa', async () => {
+    const gateway = new LocalScheduleGateway(
+      new MemoryDirectory([
+        { registration: '1', name: 'Ana', unit: Unit.Mooca },
+        { registration: '9', name: 'Paula', unit: Unit.Loja485 },
+      ]),
+      undefined,
+      new MemoryScheduleStore(),
+      TUESDAY,
+    );
+
+    const { weeks, notice } = await gateway.generate(1);
+    const paula = only(only(weeks).rows, 1);
+
+    expect(only(weeks).rows.map((row) => row.registration)).toEqual(['1', '9']);
+    expect(notice).toBeNull();
+    expect(cell(paula, WeekDay.Sunday)).toBe(DayAssignment.FixedRest);
+    expect(cell(paula, WeekDay.Saturday)).toBe(DayAssignment.Work);
+    expect(paula.days.filter((day) => day.assignment === DayAssignment.RotatingRest)).toHaveLength(
+      1,
+    );
+  });
+
   it('aplica o piso de cobertura: duas pessoas na Mooca não folgam no mesmo dia', async () => {
     const gateway = new LocalScheduleGateway(
       new MemoryDirectory([
@@ -143,7 +189,12 @@ describe('LocalScheduleGateway', () => {
         { registration: '2', name: 'Bruno', unit: Unit.Mooca },
       ]),
       new FixedCoverage({
-        minimumByUnit: { [Unit.Administrativo]: 1, [Unit.Mooca]: 1 },
+        minimumByUnit: {
+          [Unit.Administrativo]: 1,
+          [Unit.Mooca]: 1,
+          [Unit.Loja485]: 0,
+          [Unit.Loja680]: 0,
+        },
       }),
       new MemoryScheduleStore(),
       TUESDAY,
@@ -161,7 +212,12 @@ describe('LocalScheduleGateway', () => {
     const gateway = new LocalScheduleGateway(
       new MemoryDirectory([{ registration: '1', name: 'Ana', unit: Unit.Mooca }]),
       new FixedCoverage({
-        minimumByUnit: { [Unit.Administrativo]: 1, [Unit.Mooca]: 1 },
+        minimumByUnit: {
+          [Unit.Administrativo]: 1,
+          [Unit.Mooca]: 1,
+          [Unit.Loja485]: 0,
+          [Unit.Loja680]: 0,
+        },
       }),
       new MemoryScheduleStore(),
       TUESDAY,
@@ -223,7 +279,7 @@ describe('LocalScheduleGateway: escala salva', () => {
   function gatewayOn(
     store: MemoryScheduleStore,
     today: () => Date = TUESDAY,
-    records = team,
+    records: readonly EmployeeRecord[] = team,
   ): LocalScheduleGateway {
     return new LocalScheduleGateway(new MemoryDirectory(records), undefined, store, today);
   }
@@ -317,6 +373,75 @@ describe('LocalScheduleGateway: escala salva', () => {
     expect(withNewHire?.outdated).toBe(true);
     // A grade continua mostrando a equipe salva.
     expect(only(withNewHire?.weeks ?? []).rows).toHaveLength(2);
+  });
+
+  it('grava a semana importada e reabre os mesmos dias, sem o escalonador estender', async () => {
+    const store = new MemoryScheduleStore();
+    const records = [
+      { registration: '20', name: 'Bia', unit: Unit.Administrativo },
+      { registration: '2', name: 'Eva', unit: Unit.Loja485 },
+    ];
+    const gateway = gatewayOn(store, () => new Date(2026, 10, 18), records);
+    const days = {
+      [WeekDay.Sunday]: DayAssignment.Vacation,
+      [WeekDay.Monday]: DayAssignment.Vacation,
+      [WeekDay.Tuesday]: DayAssignment.Vacation,
+      [WeekDay.Wednesday]: DayAssignment.Vacation,
+      [WeekDay.Thursday]: DayAssignment.Vacation,
+      [WeekDay.Friday]: DayAssignment.Vacation,
+      [WeekDay.Saturday]: DayAssignment.Vacation,
+    };
+    const loja = {
+      [WeekDay.Sunday]: DayAssignment.Rest,
+      [WeekDay.Monday]: DayAssignment.Work,
+      [WeekDay.Tuesday]: DayAssignment.Work,
+      [WeekDay.Wednesday]: DayAssignment.Rest,
+      [WeekDay.Thursday]: DayAssignment.Work,
+      [WeekDay.Friday]: DayAssignment.Work,
+      [WeekDay.Saturday]: DayAssignment.Work,
+    };
+
+    const imported = await gateway.importWeek({
+      startDate: '2026-12-13',
+      dayOrder: [
+        WeekDay.Sunday,
+        WeekDay.Monday,
+        WeekDay.Tuesday,
+        WeekDay.Wednesday,
+        WeekDay.Thursday,
+        WeekDay.Friday,
+        WeekDay.Saturday,
+      ],
+      rows: [
+        { registration: '20', name: 'Bia', unit: Unit.Administrativo, days },
+        { registration: '2', name: 'Eva', unit: Unit.Loja485, days: loja },
+      ],
+    });
+    const reopened = await gatewayOn(store, () => new Date(2026, 10, 18), records).load(5);
+
+    expect(imported.weeks).toHaveLength(1);
+    expect(imported.weeks[0]?.startDate).toBe('2026-12-13');
+    expect(only(imported.weeks).rows[0]?.days[0]?.day).toBe(WeekDay.Sunday);
+    expect(cell(only(only(imported.weeks).rows, 1), WeekDay.Monday)).toBe(DayAssignment.Vacation);
+    expect(cell(only(only(imported.weeks).rows), WeekDay.Sunday)).toBe(DayAssignment.Rest);
+    expect(reopened?.weeks).toHaveLength(1);
+    expect(cell(only(only(reopened?.weeks ?? []).rows, 1), WeekDay.Monday)).toBe(
+      DayAssignment.Vacation,
+    );
+    expect(store.saves).toBe(1);
+    await expect(gateway.moveRotatingRest(0, '2', WeekDay.Friday)).rejects.toThrow(/importada/);
+  });
+
+  it('ao gerar, deixa de fora unidade criada sem regra de folga', async () => {
+    const gateway = gatewayOn(new MemoryScheduleStore(), TUESDAY, [
+      { registration: '1', name: 'Ana', unit: Unit.Mooca },
+      { registration: '2', name: 'Eva', unit: 'LOJA_CENTRO' },
+    ]);
+
+    const generated = await gateway.generate(1);
+
+    expect(only(generated.weeks).rows.map((row) => row.registration)).toEqual(['1']);
+    expect(generated.notice).toMatch(/LOJA_CENTRO/);
   });
 
   it('descarta uma escala salva que contradiz as regras', async () => {

@@ -6,7 +6,12 @@ import { SessionDiagnostics } from './SessionDiagnostics';
 class FixedCoverage implements CoverageSettingsStore {
   load(): Promise<CoverageSettings> {
     return Promise.resolve({
-      minimumByUnit: { [Unit.Administrativo]: 1, [Unit.Mooca]: 2 },
+      minimumByUnit: {
+        [Unit.Administrativo]: 1,
+        [Unit.Mooca]: 2,
+        [Unit.Loja485]: 0,
+        [Unit.Loja680]: 0,
+      },
     });
   }
   save(): Promise<void> {
@@ -59,7 +64,12 @@ describe('SessionDiagnostics', () => {
 
     const packaged = await session.exportPackage();
     expect(packaged.app).toEqual({ name: 'app', version: '0.1.0' });
-    expect(packaged.coverage).toEqual({ [Unit.Administrativo]: 1, [Unit.Mooca]: 2 });
+    expect(packaged.coverage).toEqual({
+      [Unit.Administrativo]: 1,
+      [Unit.Mooca]: 2,
+      [Unit.Loja485]: 0,
+      [Unit.Loja680]: 0,
+    });
     expect(JSON.stringify(packaged)).not.toContain('Ana');
   });
 });

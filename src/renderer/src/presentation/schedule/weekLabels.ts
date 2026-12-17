@@ -13,8 +13,12 @@ export function weekRangeLabel(startDate: string): string {
 }
 
 /** Rótulo da aba: a semana atual leva esse nome; as demais, o intervalo de datas. */
-export function weekTabLabel(index: number, startDate: string): string {
-  return index === 0 ? `Atual · ${weekRangeLabel(startDate)}` : weekRangeLabel(startDate);
+export function weekTabLabel(index: number, startDate: string, imported = false): string {
+  const range = weekRangeLabel(startDate);
+  if (imported) {
+    return `Importada · ${range}`;
+  }
+  return index === 0 ? `Atual · ${range}` : range;
 }
 
 /** Quando a escala foi salva, como `10/11/2026 às 08:33`. */

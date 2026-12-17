@@ -1,3 +1,4 @@
+import type { DayAssignment } from '@domain/scheduling/DayAssignment';
 import type { Unit } from '@domain/scheduling/Unit';
 import type { WeekDay } from '@domain/scheduling/WeekDay';
 
@@ -5,6 +6,12 @@ import type { WeekDay } from '@domain/scheduling/WeekDay';
 export interface SavedWeek {
   readonly startDate: string;
   readonly rests: Readonly<Record<string, WeekDay | null>>;
+  /** Ordem das colunas quando a semana veio da planilha. */
+  readonly dayOrder?: readonly WeekDay[];
+  /** Dia a dia, quando a semana foi importada e não deve ser reconstruída pela regra. */
+  readonly assignments?: Readonly<
+    Record<string, Readonly<Partial<Record<WeekDay, DayAssignment>>>>
+  >;
 }
 
 /** Colaborador como estava quando a escala foi salva. */
@@ -20,6 +27,8 @@ export interface SavedSchedule {
   readonly savedAt: string;
   readonly employees: readonly SavedEmployee[];
   readonly weeks: readonly SavedWeek[];
+  /** Ausente na escala gerada. `imported` guarda os dias da planilha, sem o escalonador. */
+  readonly source?: 'imported';
 }
 
 /** Porta onde a escala fica guardada entre as aberturas do app. */

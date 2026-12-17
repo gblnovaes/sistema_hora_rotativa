@@ -13,7 +13,7 @@ pacote sem dados pessoais.
 - `DiagnosticsViewModel` — filtra por nível e texto. A exportação ignora o filtro e leva
   a sessão inteira.
 - `DiagnosticsPage` — métricas, lista filtrada, atualizar e baixar
-  `diagnostico-hora-rotativa.json`.
+  `diagnostico-nexora.json`.
 
 ## O que esta fase ainda não faz
 

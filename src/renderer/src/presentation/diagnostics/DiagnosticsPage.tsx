@@ -20,7 +20,7 @@ async function downloadPackage(viewModel: DiagnosticsViewModel): Promise<void> {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'diagnostico-hora-rotativa.json';
+  anchor.download = 'diagnostico-nexora.json';
   anchor.click();
   URL.revokeObjectURL(url);
 }

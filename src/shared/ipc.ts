@@ -13,6 +13,8 @@ export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
 export interface AppInfo {
   readonly name: string;
   readonly version: string;
+  /** Tela de Diagnóstico. Só fica true com HORA_ROTATIVA_DEBUG ligado. */
+  readonly debug: boolean;
 }
 
 /** Resultado de uma chamada IPC: sucesso com dados ou falha com mensagem. */

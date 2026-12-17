@@ -1,8 +1,12 @@
 import { Box, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { DayAssignment } from '@domain/scheduling/DayAssignment';
 import type { WeekDay } from '@domain/scheduling/WeekDay';
+import { departmentOf } from '@presentation/employees/employeeDirectory';
+import { useUnitCatalog } from '@presentation/units/useUnitCatalog';
+import { SchedulePagination } from './SchedulePagination';
 import type { ScheduleCell, ScheduleRow } from './scheduleGateway';
-import { assignmentMeta, DAY_LABEL, UNIT_LABEL } from './scheduleLabels';
+import { assignmentMeta, DAY_LABEL, unitDisplayName } from './scheduleLabels';
+import { useSchedulePage } from './useSchedulePage';
 
 interface WeekGridProps {
   readonly rows: readonly ScheduleRow[];
@@ -12,41 +16,55 @@ interface WeekGridProps {
 
 /** Grade colaboradores × dias. A cor acompanha um texto, nunca é o único sinal. */
 export function WeekGrid({ rows, onMoveRest }: WeekGridProps): JSX.Element {
+  const catalog = useUnitCatalog();
+  const { page, pageSize, pageRows, setPage, setPageSize } = useSchedulePage(rows);
+
   return (
-    <Box sx={{ overflowX: 'auto' }}>
-      <Table size="small" aria-label="Escala semanal por colaborador e dia">
-        <TableHead>
-          <TableRow>
-            <TableCell>Matrícula</TableCell>
-            <TableCell>Nome</TableCell>
-            <TableCell>Unidade</TableCell>
-            {rows[0]?.days.map((cell) => (
-              <TableCell key={cell.day} align="center">
-                {DAY_LABEL[cell.day]}
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.registration} hover>
-              <TableCell>{row.registration}</TableCell>
-              <TableCell>{row.name}</TableCell>
-              <TableCell>{UNIT_LABEL[row.unit]}</TableCell>
-              {row.days.map((cell) => (
-                <AssignmentCell
-                  key={cell.day}
-                  registration={row.registration}
-                  name={row.name}
-                  cell={cell}
-                  movable={row.days.some((day) => day.assignment === DayAssignment.RotatingRest)}
-                  onMoveRest={onMoveRest}
-                />
+    <Box>
+      <Box sx={{ overflowX: 'auto' }}>
+        <Table size="small" aria-label="Escala semanal por colaborador e dia">
+          <TableHead>
+            <TableRow>
+              <TableCell>Matrícula</TableCell>
+              <TableCell>Nome</TableCell>
+              <TableCell>Unidade</TableCell>
+              <TableCell>Departamento</TableCell>
+              {rows[0]?.days.map((cell) => (
+                <TableCell key={cell.day} align="center">
+                  {DAY_LABEL[cell.day]}
+                </TableCell>
               ))}
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {pageRows.map((row) => (
+              <TableRow key={row.registration} hover>
+                <TableCell>{row.registration}</TableCell>
+                <TableCell>{row.name}</TableCell>
+                <TableCell>{unitDisplayName(row.unit, catalog)}</TableCell>
+                <TableCell>{departmentOf(row)}</TableCell>
+                {row.days.map((cell) => (
+                  <AssignmentCell
+                    key={cell.day}
+                    registration={row.registration}
+                    name={row.name}
+                    cell={cell}
+                    movable={row.days.some((day) => day.assignment === DayAssignment.RotatingRest)}
+                    onMoveRest={onMoveRest}
+                  />
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Box>
+      <SchedulePagination
+        count={rows.length}
+        page={page}
+        pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
     </Box>
   );
 }

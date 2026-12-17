@@ -7,7 +7,8 @@ import { SectionHeader } from '@presentation/components/SectionHeader';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { LocalStorageEmployeeDirectory } from '@presentation/employees/LocalStorageEmployeeDirectory';
 import { LocalStorageCoverageSettings } from '@presentation/rules/LocalStorageCoverageSettings';
-import { DAY_LABEL, UNIT_LABEL } from '@presentation/schedule/scheduleLabels';
+import { DAY_LABEL, unitDisplayName } from '@presentation/schedule/scheduleLabels';
+import { useUnitCatalog } from '@presentation/units/useUnitCatalog';
 import { palette } from '@presentation/theme/tokens';
 import { LocalBalanceGateway } from './LocalBalanceGateway';
 import { BalanceViewModel } from './BalanceViewModel';
@@ -46,6 +47,7 @@ export function BalancePage(): JSX.Element {
   const maxSpread = useStore(viewModel.store, (state) => state.maxSpread);
   const loading = useStore(viewModel.store, (state) => state.loading);
   const error = useStore(viewModel.store, (state) => state.error);
+  const catalog = useUnitCatalog();
   const peak = peakOf(rows);
 
   return (
@@ -118,7 +120,7 @@ export function BalancePage(): JSX.Element {
                     <td style={{ textAlign: 'left' }}>
                       <Typography sx={{ fontSize: 14, fontWeight: 600 }}>{row.name}</Typography>
                       <Typography variant="body2" color="text.secondary">
-                        {UNIT_LABEL[row.unit]}
+                        {unitDisplayName(row.unit, catalog)}
                       </Typography>
                     </td>
                     {HEAT_DAYS.map((day) => {

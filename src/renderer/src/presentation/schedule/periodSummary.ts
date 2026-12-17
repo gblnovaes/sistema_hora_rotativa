@@ -8,6 +8,7 @@ export interface OverviewRow {
   readonly registration: string;
   readonly name: string;
   readonly unit: Unit;
+  readonly department?: string;
   /** Dia da folga rotativa em cada semana; `undefined` quando a unidade não tem rotativa. */
   readonly rests: readonly (WeekDay | undefined)[];
 }
@@ -22,6 +23,7 @@ export function periodSummary(weeks: readonly ScheduleWeekView[]): readonly Over
     registration: row.registration,
     name: row.name,
     unit: row.unit,
+    ...(row.department === undefined ? {} : { department: row.department }),
     rests: weeks.map(
       (week) =>
         week.rows

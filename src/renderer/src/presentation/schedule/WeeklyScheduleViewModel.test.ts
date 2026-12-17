@@ -61,6 +61,9 @@ class FakeGateway implements ScheduleGateway {
     this.moves.push({ weekIndex, registration, day });
     return this.answer(schedule(5, '2026-11-10T13:00:00.000Z'));
   }
+  importWeek(): Promise<GeneratedSchedule> {
+    return this.answer(schedule(1));
+  }
   private answer<T>(value: T): Promise<T> {
     return this.failWith === null ? Promise.resolve(value) : Promise.reject(this.failWith);
   }

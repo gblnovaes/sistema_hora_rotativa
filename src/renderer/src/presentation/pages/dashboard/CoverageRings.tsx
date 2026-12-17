@@ -8,16 +8,13 @@ const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 function Ring({ label, percent }: CoverageRing): JSX.Element {
-  const dash = (percent / 100) * CIRCUMFERENCE;
+  const shown = Math.max(0, percent);
+  const dash = (Math.min(shown, 100) / 100) * CIRCUMFERENCE;
+  const fontSize = shown >= 1000 ? 12 : shown >= 100 ? 14 : 16;
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
       <Box sx={{ position: 'relative', width: SIZE, height: SIZE }}>
-        <svg
-          width={SIZE}
-          height={SIZE}
-          role="img"
-          aria-label={`${label}: ${percent}% de cobertura`}
-        >
+        <svg width={SIZE} height={SIZE} role="img" aria-label={`${label}: ${shown}% de cobertura`}>
           <defs>
             <linearGradient id={`ring-${label}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={palette.chart.gradientTop} />
@@ -53,7 +50,7 @@ function Ring({ label, percent }: CoverageRing): JSX.Element {
             justifyContent: 'center',
           }}
         >
-          <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{percent}%</Typography>
+          <Typography sx={{ fontSize, fontWeight: 700 }}>{shown}%</Typography>
         </Box>
       </Box>
       <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{label}</Typography>

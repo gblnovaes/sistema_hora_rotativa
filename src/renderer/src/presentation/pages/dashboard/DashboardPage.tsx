@@ -3,6 +3,13 @@ import { useStore } from 'zustand';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { SectionHeader } from '@presentation/components/SectionHeader';
+import { LocalStorageEmployeeDirectory } from '@presentation/employees/LocalStorageEmployeeDirectory';
+import { employeeSelection } from '@presentation/layout/employeeSelection';
+import { LocalStorageCoverageSettings } from '@presentation/rules/LocalStorageCoverageSettings';
+import { LocalScheduleGateway } from '@presentation/schedule/LocalScheduleGateway';
+import { LocalStorageScheduleStore } from '@presentation/schedule/LocalStorageScheduleStore';
+import { LocalStorageUnitCatalog } from '@presentation/units/LocalStorageUnitCatalog';
+import { dashboardMock } from './dashboardViewData';
 import { DashboardViewModel } from './DashboardViewModel';
 import { GreetingCard } from './GreetingCard';
 import { KpiTiles } from './KpiTiles';
@@ -18,9 +25,32 @@ const seeAll = (
   </Link>
 );
 
-export function DashboardPage(): JSX.Element {
-  const viewModel = useMemo(() => new DashboardViewModel(), []);
-  useEffect(() => viewModel.initialize(), [viewModel]);
+interface DashboardPageProps {
+  readonly viewerName: string;
+  readonly onOpenSchedule: () => void;
+}
+
+export function DashboardPage({ viewerName, onOpenSchedule }: DashboardPageProps): JSX.Element {
+  const viewModel = useMemo(() => {
+    const storage = window.localStorage;
+    const directory = new LocalStorageEmployeeDirectory(storage);
+    const coverage = new LocalStorageCoverageSettings(storage);
+    return new DashboardViewModel(
+      directory,
+      new LocalStorageUnitCatalog(storage),
+      () => dashboardMock,
+      coverage,
+      new LocalScheduleGateway(directory, coverage, new LocalStorageScheduleStore(storage)),
+    );
+  }, []);
+  const unitId = useStore(employeeSelection, (state) => state.unitId);
+  const unitLabel = useStore(employeeSelection, (state) => state.unitName);
+  useEffect(() => {
+    void viewModel.initialize();
+  }, [viewModel]);
+  useEffect(() => {
+    viewModel.setUnit(unitId, unitLabel);
+  }, [viewModel, unitId, unitLabel]);
   const data = useStore(viewModel.store, (state) => state.data);
 
   if (!data) {
@@ -37,7 +67,12 @@ export function DashboardPage(): JSX.Element {
       }}
     >
       <Stack spacing={3}>
-        <GreetingCard name={data.greetingName} summary={data.summary} />
+        <GreetingCard
+          name={viewerName}
+          summary={data.summary}
+          actionLabel="Gerar escala da semana"
+          onOpenSchedule={onOpenSchedule}
+        />
         <KpiTiles tiles={data.kpis} />
 
         <Box

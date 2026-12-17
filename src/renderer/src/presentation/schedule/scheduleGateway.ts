@@ -13,6 +13,8 @@ export interface ScheduleRow {
   readonly registration: string;
   readonly name: string;
   readonly unit: Unit;
+  /** Departamento do cadastro atual. Ausente em linhas montadas antes desta coluna. */
+  readonly department?: string;
   readonly days: readonly ScheduleCell[];
 }
 
@@ -24,6 +26,8 @@ export interface ScheduleWeekView {
   readonly startDate: string;
   readonly rows: readonly ScheduleRow[];
   readonly violations: readonly string[];
+  /** Semana lida da planilha, na ordem das colunas do arquivo. */
+  readonly imported?: boolean;
 }
 
 /** Escala do período planejado, da semana atual em diante. */
@@ -36,6 +40,22 @@ export interface GeneratedSchedule {
    * a grade ainda mostra a equipe da época.
    */
   readonly outdated: boolean;
+  /** A escala aberta veio da planilha, não do escalonador. */
+  readonly imported?: boolean;
+  /** Aviso sobre unidades sem regra ou sobre a semana importada. */
+  readonly notice?: string | null;
+}
+
+/** Semana da planilha, já com o dia de cada colaborador. */
+export interface ImportedWeekInput {
+  readonly startDate: string;
+  readonly dayOrder: readonly WeekDay[];
+  readonly rows: readonly {
+    readonly registration: string;
+    readonly name: string;
+    readonly unit: Unit;
+    readonly days: Readonly<Partial<Record<WeekDay, DayAssignment>>>;
+  }[];
 }
 
 /**
@@ -62,4 +82,6 @@ export interface ScheduleGateway {
     registration: string,
     day: WeekDay,
   ): Promise<GeneratedSchedule>;
+  /** Substitui a escala salva pela semana lida da planilha, sem passar pelo escalonador. */
+  importWeek(input: ImportedWeekInput): Promise<GeneratedSchedule>;
 }

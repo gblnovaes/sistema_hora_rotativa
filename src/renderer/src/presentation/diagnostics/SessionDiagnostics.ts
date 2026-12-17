@@ -10,7 +10,7 @@ import type {
 } from './diagnosticsTypes';
 
 const MAX_EVENTS = 200;
-const FALLBACK_APP: AppIdentity = { name: 'sistema-hora-rotativa', version: '0.1.0' };
+const FALLBACK_APP: AppIdentity = { name: 'Nexora', version: '0.1.0' };
 
 const PRIVATE_KEYS = new Set(['name', 'nome']);
 

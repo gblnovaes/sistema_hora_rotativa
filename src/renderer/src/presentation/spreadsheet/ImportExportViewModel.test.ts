@@ -4,8 +4,11 @@ import { WeekDay } from '@domain/scheduling/WeekDay';
 import type { EmployeeDirectory, EmployeeRecord } from '@presentation/employees/employeeDirectory';
 import { LocalScheduleGateway } from '@presentation/schedule/LocalScheduleGateway';
 import type { SavedSchedule, ScheduleStore } from '@presentation/schedule/scheduleStore';
-import type { FileSaver } from './fileSaver';
+import type { FileContent, FileSaver } from './fileSaver';
+import { readXlsxSheets } from './readWorkbook';
+import { parseScheduleSheets } from './scheduleCsv';
 import { ImportExportViewModel } from './ImportExportViewModel';
+import { XLSX_MIME } from './writeWorkbook';
 
 class MemoryDirectory implements EmployeeDirectory {
   private records: EmployeeRecord[];
@@ -36,8 +39,8 @@ class MemoryScheduleStore implements ScheduleStore {
 }
 
 class RecordingSaver implements FileSaver {
-  readonly saved: { fileName: string; content: string; mimeType: string }[] = [];
-  save(fileName: string, content: string, mimeType: string): void {
+  readonly saved: { fileName: string; content: FileContent; mimeType: string }[] = [];
+  save(fileName: string, content: FileContent, mimeType: string): void {
     this.saved.push({ fileName, content, mimeType });
   }
 }
@@ -150,7 +153,75 @@ describe('ImportExportViewModel', () => {
     await vm.exportCsv('all');
 
     expect(saver.saved[0]?.fileName).toBe('escala-2026-11-09_a_2026-12-07.csv');
-    expect(saver.saved[0]?.content.match(/Período de/g)).toHaveLength(5);
+    expect(String(saver.saved[0]?.content).match(/Período de/g)).toHaveLength(5);
+  });
+
+  it('exporta Excel no padrão da importação, uma aba por unidade', async () => {
+    const { vm, saver, schedule } = setup([
+      { registration: '667', name: 'Eliana', unit: Unit.Administrativo, shift: '08:00h as 17:24h' },
+      { registration: '1', name: 'Ana', unit: Unit.Loja485, shift: '08:00h as 14:00h' },
+    ]);
+    await schedule.generate(5);
+    await vm.loadWeeks();
+
+    await vm.exportXlsx(0);
+
+    const file = saver.saved[0];
+    expect(file?.fileName).toBe('escala-2026-11-09.xlsx');
+    expect(file?.mimeType).toBe(XLSX_MIME);
+    expect(file?.content).toBeInstanceOf(Uint8Array);
+    const imported = parseScheduleSheets(readXlsxSheets(file?.content as Uint8Array));
+    expect(imported.issues).toEqual([]);
+    expect(imported.unitLocked).toBe(true);
+    expect(imported.periodStart).toBe('2026-11-09');
+    expect(imported.employees).toEqual([
+      {
+        registration: '667',
+        name: 'Eliana',
+        unit: Unit.Administrativo,
+        shift: '08:00h as 17:24h',
+      },
+      { registration: '1', name: 'Ana', unit: Unit.Loja485, shift: '08:00h as 14:00h' },
+    ]);
+  });
+
+  it('exporta só a unidade e o departamento escolhidos', async () => {
+    const { vm, saver, schedule } = setup([
+      {
+        registration: '667',
+        name: 'Eliana',
+        unit: Unit.Administrativo,
+        department: 'Financeiro',
+        shift: '08:00h as 17:24h',
+      },
+      { registration: '1', name: 'Ana', unit: Unit.Loja485, department: 'Vendas' },
+      { registration: '2', name: 'Bia', unit: Unit.Loja485, department: 'Financeiro' },
+    ]);
+    await schedule.generate(5);
+    await vm.loadWeeks();
+
+    expect(vm.store.getState().exportUnits).toEqual([Unit.Administrativo, Unit.Loja485]);
+    expect(vm.store.getState().exportDepartments).toEqual(['Financeiro', 'Vendas']);
+
+    await vm.exportCsv(0, { unit: Unit.Loja485, department: 'Vendas' });
+
+    expect(saver.saved[0]?.fileName).toBe('escala-2026-11-09-loja-485-vendas.csv');
+    expect(saver.saved[0]?.content).toContain('1,Ana,');
+    expect(saver.saved[0]?.content).not.toContain('Eliana');
+    expect(saver.saved[0]?.content).not.toContain('Bia');
+  });
+
+  it('avisa quando o filtro não encontra ninguém', async () => {
+    const { vm, saver, schedule } = setup([
+      { registration: '1', name: 'Ana', unit: Unit.Mooca, department: 'Vendas' },
+    ]);
+    await schedule.generate(5);
+    await vm.loadWeeks();
+
+    await vm.exportXlsx(0, { unit: Unit.Mooca, department: 'Financeiro' });
+
+    expect(saver.saved).toEqual([]);
+    expect(vm.store.getState().error).toMatch(/unidade ou departamento/);
   });
 
   it('não exporta sem escala salva com colaboradores', async () => {
@@ -171,6 +242,7 @@ describe('ImportExportViewModel', () => {
         load: () => Promise.reject(new Error('sem cobertura')),
         generate: () => Promise.reject(new Error('n/a')),
         moveRotatingRest: () => Promise.reject(new Error('n/a')),
+        importWeek: () => Promise.reject(new Error('n/a')),
       },
       new RecordingSaver(),
     );
