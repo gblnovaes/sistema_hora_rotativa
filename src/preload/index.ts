@@ -9,6 +9,8 @@ import {
 
 const api: RendererApi = {
   getAppInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IpcChannel.AppGetInfo) as Promise<AppInfo>,
+  setWindowChrome: (mode): Promise<void> =>
+    ipcRenderer.invoke(IpcChannel.WindowSetChrome, mode) as Promise<void>,
   generateSchedule: (): Promise<IpcResult<ScheduleDto>> =>
     ipcRenderer.invoke(IpcChannel.ScheduleGenerate) as Promise<IpcResult<ScheduleDto>>,
 };

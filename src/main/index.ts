@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { resolveDebugMode } from '@shared/debugMode';
 import { IpcChannel, type AppInfo } from '@shared/ipc';
+import { isWindowChromeMode, windowChrome, type WindowChromeMode } from '@shared/windowChrome';
 import { openDatabase } from '@infrastructure/persistence/Database';
 import { PinoLogger } from '@infrastructure/observability/PinoLogger';
 import { reportError } from '@application/observability/reportError';
@@ -13,8 +14,16 @@ import type { Logger } from '@application/observability/Logger';
 
 const isDev = !app.isPackaged;
 
+const captionOverlay = process.platform === 'win32' || process.platform === 'linux';
+
+function chromeColors(mode: WindowChromeMode): { color: string; symbolColor: string } {
+  const chrome = windowChrome[mode];
+  return { color: chrome.color, symbolColor: chrome.symbolColor };
+}
+
 function createWindow(): BrowserWindow {
   const iconPath = join(app.getAppPath(), 'build', 'icon.ico');
+  const initial = chromeColors('light');
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -22,6 +31,10 @@ function createWindow(): BrowserWindow {
     minHeight: 640,
     show: false,
     autoHideMenuBar: true,
+    backgroundColor: initial.color,
+    // A barra branca do sistema cortava o azul da marca. Sem ela, a página
+    // chega até a borda e os botões usam a cor de `page`.
+    ...(captionOverlay ? { titleBarStyle: 'hidden' as const, titleBarOverlay: initial } : {}),
     ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
@@ -31,7 +44,14 @@ function createWindow(): BrowserWindow {
     },
   });
 
-  window.on('ready-to-show', () => window.show());
+  const reveal = (): void => {
+    if (!window.isDestroyed() && !window.isVisible()) {
+      window.show();
+    }
+  };
+  // Com a barra oculta, o primeiro paint às vezes não dispara `ready-to-show`.
+  window.once('ready-to-show', reveal);
+  window.webContents.once('did-finish-load', reveal);
 
   window.webContents.setWindowOpenHandler(({ url }) => {
     void shell.openExternal(url);
@@ -57,6 +77,19 @@ function bootstrap(): void {
       version: app.getVersion(),
       debug: resolveDebugMode(process.env['HORA_ROTATIVA_DEBUG']),
     };
+  });
+
+  ipcMain.handle(IpcChannel.WindowSetChrome, (event, mode: unknown) => {
+    if (!captionOverlay || !isWindowChromeMode(mode)) {
+      return;
+    }
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (window === null) {
+      return;
+    }
+    const colors = chromeColors(mode);
+    window.setTitleBarOverlay(colors);
+    window.setBackgroundColor(colors.color);
   });
 
   // A persistência (SQLite, módulo nativo) não deve derrubar o app se faltar.

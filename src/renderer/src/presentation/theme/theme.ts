@@ -13,6 +13,49 @@ function controlFocus(ring: string): Record<string, unknown> {
   };
 }
 
+function withAlpha(hex: string, alpha: number): string {
+  const red = Number.parseInt(hex.slice(1, 3), 16);
+  const green = Number.parseInt(hex.slice(3, 5), 16);
+  const blue = Number.parseInt(hex.slice(5, 7), 16);
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
+/**
+ * Barra fina, em pílula, sem as setas do chrome nativo.
+ * O trilho fica transparente para a superfície aparecer por baixo.
+ */
+function scrollbarSurface(thumb: string, thumbHover: string): Record<string, unknown> {
+  return {
+    scrollbarWidth: 'thin',
+    scrollbarColor: `${thumb} transparent`,
+    '&::-webkit-scrollbar': {
+      width: 10,
+      height: 10,
+    },
+    '&::-webkit-scrollbar-track': {
+      backgroundColor: 'transparent',
+    },
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: thumb,
+      borderRadius: radius.pill,
+      border: '2px solid transparent',
+      backgroundClip: 'padding-box',
+      minHeight: 24,
+    },
+    '&::-webkit-scrollbar-thumb:hover': {
+      backgroundColor: thumbHover,
+    },
+    '&::-webkit-scrollbar-button': {
+      display: 'none',
+      width: 0,
+      height: 0,
+    },
+    '&::-webkit-scrollbar-corner': {
+      backgroundColor: 'transparent',
+    },
+  };
+}
+
 function nexoraTheme(): Theme['nexora'] {
   return {
     radius,
@@ -116,6 +159,9 @@ export function buildTheme(mode: ColorModeName): Theme {
               transition: 'none',
             },
           },
+          '*': scrollbarSurface(colors.lineStrong, colors.inkMuted),
+          // A sidebar é sempre a superfície de marca, mesmo no modo claro.
+          'nav *': scrollbarSurface(withAlpha(colors.onSidebarMuted, 0.72), colors.onSidebarMuted),
         },
       },
       MuiButtonBase: {

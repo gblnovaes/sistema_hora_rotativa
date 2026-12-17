@@ -5,6 +5,7 @@
 
 export const IpcChannel = {
   AppGetInfo: 'app:get-info',
+  WindowSetChrome: 'window:set-chrome',
   ScheduleGenerate: 'schedule:generate',
 } as const;
 
@@ -53,5 +54,7 @@ export interface ScheduleDto {
  */
 export interface RendererApi {
   getAppInfo(): Promise<AppInfo>;
+  /** Pinta os botões da janela com a cor de página do tema. */
+  setWindowChrome(mode: 'light' | 'dark'): Promise<void>;
   generateSchedule(): Promise<IpcResult<ScheduleDto>>;
 }

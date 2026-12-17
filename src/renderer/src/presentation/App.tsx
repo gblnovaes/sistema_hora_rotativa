@@ -13,6 +13,7 @@ import { canManageAccess } from './auth/builtInAccounts';
 import { DEFAULT_ITERATIONS } from './auth/passwordHash';
 import { buildTheme } from './theme/theme';
 import { AppShell, type PageKey } from './layout/AppShell';
+import { WindowDragRegion } from './layout/WindowDragRegion';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { EmployeesPage } from './employees/EmployeesPage';
 import { UnitsPage } from './units/UnitsPage';
@@ -84,6 +85,10 @@ export function App(): JSX.Element {
     };
   }, []);
 
+  useEffect(() => {
+    void window.api?.setWindowChrome(mode);
+  }, [mode]);
+
   const toggleMode = (): void => setMode((current) => (current === 'light' ? 'dark' : 'light'));
   const logout = (): void => {
     selectEmployee(null);
@@ -132,6 +137,7 @@ export function App(): JSX.Element {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
+      <WindowDragRegion />
       {body}
     </ThemeProvider>
   );

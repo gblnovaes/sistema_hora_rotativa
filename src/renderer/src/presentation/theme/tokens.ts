@@ -1,6 +1,9 @@
+import { windowChrome } from '@shared/windowChrome';
+
 /**
  * Design tokens do Nexora. Fonte única de cores, espaçamento e tipografia.
  * O tema MUI lê `colorModes` conforme o modo claro ou escuro.
+ * `page` e `ink` vêm de `windowChrome`, a mesma cor da barra da janela.
  */
 
 interface Swatch {
@@ -58,12 +61,12 @@ export interface ColorTokens {
 
 export const colorModes = {
   light: {
-    page: '#f4f6fa',
+    page: windowChrome.light.color,
     card: '#ffffff',
     sunken: '#e9edf4',
     line: '#dde2ec',
     lineStrong: '#7d8799',
-    ink: '#14213d',
+    ink: windowChrome.light.symbolColor,
     inkMuted: '#4a5568',
     inkSubtle: '#5f6b7e',
     brand: '#17305a',
@@ -99,12 +102,12 @@ export const colorModes = {
     },
   },
   dark: {
-    page: '#0e1526',
+    page: windowChrome.dark.color,
     card: '#151e33',
     sunken: '#0a1020',
     line: '#26304a',
     lineStrong: '#5d6b88',
-    ink: '#eaf0fb',
+    ink: windowChrome.dark.symbolColor,
     inkMuted: '#a9b4ca',
     inkSubtle: '#8f9bb3',
     brand: '#3b5ea8',

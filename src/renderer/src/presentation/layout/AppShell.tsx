@@ -159,7 +159,9 @@ function Sidebar({
         color: (theme) => theme.palette.brand.onSidebar,
         display: 'flex',
         flexDirection: 'column',
-        p: 2,
+        px: 2,
+        pb: 2,
+        pt: (theme) => `calc(${theme.spacing(2)} + env(titlebar-area-height, 32px))`,
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1, py: 2 }}>
@@ -243,8 +245,11 @@ function Topbar({ mode, onToggleMode, user }: TopbarProps): JSX.Element {
         display: 'flex',
         alignItems: 'center',
         gap: 2,
-        px: 3,
-        py: 2,
+        pl: 3,
+        pt: (theme) => `calc(${theme.spacing(2)} + env(titlebar-area-height, 32px))`,
+        pr: (theme) =>
+          `calc(${theme.spacing(3)} + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))`,
+        pb: 2,
         minWidth: 0,
       }}
     >

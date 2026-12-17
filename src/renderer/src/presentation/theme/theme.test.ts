@@ -67,4 +67,36 @@ describe('buildTheme', () => {
     const baseline = theme.components?.MuiCssBaseline?.styleOverrides;
     expect(baseline).toHaveProperty('@media (prefers-reduced-motion: reduce)');
   });
+
+  it.each(['light', 'dark'] as const)(
+    'pinta a barra de rolagem com a paleta do modo %s',
+    (mode) => {
+      const colors = colorModes[mode];
+      const baseline = buildTheme(mode).components?.MuiCssBaseline?.styleOverrides;
+      expect(baseline).toMatchObject({
+        '*': {
+          scrollbarWidth: 'thin',
+          scrollbarColor: `${colors.lineStrong} transparent`,
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: colors.lineStrong,
+            borderRadius: 999,
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            backgroundColor: colors.inkMuted,
+          },
+          '&::-webkit-scrollbar-button': { display: 'none' },
+        },
+        'nav *': {
+          scrollbarColor: `rgba(${hexChannel(colors.onSidebarMuted, 1)}, ${hexChannel(colors.onSidebarMuted, 3)}, ${hexChannel(colors.onSidebarMuted, 5)}, 0.72) transparent`,
+          '&::-webkit-scrollbar-thumb:hover': {
+            backgroundColor: colors.onSidebarMuted,
+          },
+        },
+      });
+    },
+  );
 });
+
+function hexChannel(hex: string, offset: number): number {
+  return Number.parseInt(hex.slice(offset, offset + 2), 16);
+}
