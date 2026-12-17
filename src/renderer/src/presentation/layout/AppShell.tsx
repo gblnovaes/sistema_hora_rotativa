@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import {
   Avatar,
   Box,
@@ -6,6 +6,7 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  ListSubheader,
   Tooltip,
   Typography,
   type SxProps,
@@ -26,6 +27,7 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import { IconButton } from '@mui/material';
 import { BrandLogo } from '@presentation/components/BrandLogo';
+import { typography } from '@presentation/theme/tokens';
 import { roleLabel, type SessionUser } from '@presentation/auth/account';
 import { initials } from '@presentation/auth/displayName';
 import { EmployeeByUnitMenu } from './EmployeeByUnitMenu';
@@ -49,6 +51,7 @@ const navItems: {
   readonly page: PageKey;
   readonly adminOnly?: boolean;
   readonly debugOnly?: boolean;
+  readonly section?: 'Configurações';
 }[] = [
   { label: 'Dashboard', icon: <DashboardIcon />, page: 'dashboard' },
   { label: 'Escala semanal', icon: <CalendarMonthIcon />, page: 'schedule' },
@@ -57,8 +60,20 @@ const navItems: {
   { label: 'Regras e cobertura', icon: <RuleIcon />, page: 'rules' },
   { label: 'Equilíbrio', icon: <InsightsIcon />, page: 'balance' },
   { label: 'Importar / Exportar', icon: <SwapVertIcon />, page: 'spreadsheet' },
-  { label: 'Acesso', icon: <ManageAccountsIcon />, page: 'users', adminOnly: true },
-  { label: 'Diagnóstico', icon: <MonitorHeartIcon />, page: 'diagnostics', debugOnly: true },
+  {
+    label: 'Acesso',
+    icon: <ManageAccountsIcon />,
+    page: 'users',
+    adminOnly: true,
+    section: 'Configurações',
+  },
+  {
+    label: 'Diagnóstico',
+    icon: <MonitorHeartIcon />,
+    page: 'diagnostics',
+    debugOnly: true,
+    section: 'Configurações',
+  },
 ];
 
 interface AppShellProps {
@@ -195,21 +210,44 @@ function Sidebar({
       </Box>
 
       <List sx={{ mt: 2, flex: 1, minHeight: 0, overflow: 'auto' }}>
-        {items.map((item) => {
+        {items.map((item, index) => {
           const active = activePage === item.page;
+          const section =
+            item.section !== undefined && items[index - 1]?.section !== item.section
+              ? item.section
+              : null;
           return (
-            <ListItemButton
-              key={item.label}
-              selected={active}
-              onClick={() => onNavigate(item.page)}
-              sx={navItemSx(active)}
-            >
-              <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>{item.icon}</ListItemIcon>
-              <ListItemText
-                primary={item.label}
-                primaryTypographyProps={{ fontSize: 14, fontWeight: active ? 600 : 500 }}
-              />
-            </ListItemButton>
+            <Fragment key={item.label}>
+              {section !== null && (
+                <ListSubheader
+                  disableSticky
+                  sx={(theme) => ({
+                    bgcolor: 'transparent',
+                    color: theme.palette.brand.onSidebarMuted,
+                    fontSize: typography.scale.overline.fontSize,
+                    fontWeight: typography.scale.overline.fontWeight,
+                    letterSpacing: typography.scale.overline.letterSpacing,
+                    lineHeight: `${typography.scale.overline.lineHeight}px`,
+                    textTransform: 'uppercase',
+                    px: 1,
+                    pt: 2,
+                  })}
+                >
+                  {section}
+                </ListSubheader>
+              )}
+              <ListItemButton
+                selected={active}
+                onClick={() => onNavigate(item.page)}
+                sx={navItemSx(active)}
+              >
+                <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>{item.icon}</ListItemIcon>
+                <ListItemText
+                  primary={item.label}
+                  primaryTypographyProps={{ fontSize: 14, fontWeight: active ? 600 : 500 }}
+                />
+              </ListItemButton>
+            </Fragment>
           );
         })}
       </List>

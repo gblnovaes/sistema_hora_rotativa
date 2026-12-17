@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { useStore } from 'zustand';
 import {
   Alert,
+  AlertTitle,
+  Avatar,
   Box,
   Button,
+  Grid,
   IconButton,
   Stack,
   Table,
@@ -14,14 +17,41 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
+import type { Theme } from '@mui/material/styles';
+import type { SystemStyleObject } from '@mui/system';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { SurfaceCard } from '@presentation/components/SurfaceCard';
+import EditIcon from '@mui/icons-material/Edit';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import { SectionHeader } from '@presentation/components/SectionHeader';
+import { StatusBadge } from '@presentation/components/StatusBadge';
+import { SurfaceCard } from '@presentation/components/SurfaceCard';
+import { typography } from '@presentation/theme/tokens';
 import type { AuthViewModel } from './AuthViewModel';
 import { roleLabel, type AccountRole, type PublicAccount } from './account';
 import { canManageAccess } from './builtInAccounts';
+import { initials } from './displayName';
 import { PasswordField } from './PasswordField';
+
+const CONFIRM_MISMATCH = 'A confirmação da senha não confere.';
+
+/** Rótulo acima do campo, fora do entalhe da borda. */
+function stackedField(theme: Theme): SystemStyleObject<Theme> {
+  return {
+    '& .MuiInputLabel-root': {
+      position: 'static',
+      transform: 'none',
+      marginBottom: theme.spacing(0.5),
+    },
+    '& .MuiInputLabel-root.Mui-focused': {
+      transform: 'none',
+    },
+    '& .MuiOutlinedInput-notchedOutline legend': {
+      display: 'none',
+    },
+  };
+}
 
 interface UserForm {
   readonly id: string | null;
@@ -54,13 +84,14 @@ export function UsersPage({ viewModel }: UsersPageProps): JSX.Element {
   const [localError, setLocalError] = useState<string | null>(null);
   const editing = form.id !== null;
   const message = localError ?? error;
+  const confirmInvalid = localError === CONFIRM_MISMATCH;
 
   const submit = async (): Promise<void> => {
     setLocalError(null);
     viewModel.dismissError();
     const passwordChanged = form.password.length > 0 || form.confirm.length > 0;
     if ((form.id === null || passwordChanged) && form.password !== form.confirm) {
-      setLocalError('A confirmação da senha não confere.');
+      setLocalError(CONFIRM_MISMATCH);
       return;
     }
     await viewModel.saveAccount({
@@ -89,6 +120,13 @@ export function UsersPage({ viewModel }: UsersPageProps): JSX.Element {
     });
   };
 
+  const cancel = (): void => {
+    setForm(EMPTY_FORM);
+    setLocalError(null);
+    setShowPassword(false);
+    viewModel.dismissError();
+  };
+
   return (
     <Stack spacing={3}>
       <Box>
@@ -96,15 +134,20 @@ export function UsersPage({ viewModel }: UsersPageProps): JSX.Element {
           Acesso
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Só o master e a Jordana incluem, editam e removem quem entra. Os demais usam a plataforma
-          e não criam usuário.
+          Gerencie quem pode entrar no Nexora e com qual permissão.
         </Typography>
       </Box>
+
+      <Alert severity="info" role="status" icon={<LockOutlinedIcon fontSize="small" />}>
+        <AlertTitle>Quem gerencia acessos</AlertTitle>
+        Só o master e a Jordana incluem, editam e removem quem entra. Os demais usam a plataforma e
+        não criam usuário.
+      </Alert>
 
       <SurfaceCard>
         <SectionHeader title={editing ? 'Editar acesso' : 'Novo acesso'} />
         {message !== null && (
-          <Alert severity="error" sx={{ mb: 2 }}>
+          <Alert severity="error" role="alert" sx={{ mb: 2 }}>
             {message}
           </Alert>
         )}
@@ -114,56 +157,66 @@ export function UsersPage({ viewModel }: UsersPageProps): JSX.Element {
             event.preventDefault();
             void submit();
           }}
-          sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}
         >
-          <TextField
-            label="Nome"
-            value={form.name}
-            onChange={(event) => setForm({ ...form, name: event.target.value })}
-            sx={{ flex: 1, minWidth: 200 }}
-          />
-          <TextField
-            label="Login"
-            value={form.login}
-            disabled={editing && canManageAccess(form.login)}
-            onChange={(event) => setForm({ ...form, login: event.target.value })}
-            sx={{ width: 180 }}
-          />
-          <Box sx={{ flexBasis: '100%', display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-            <Box sx={{ flex: 1, minWidth: 200 }}>
+          <Grid container spacing={2}>
+            <Grid item xs={8}>
+              <TextField
+                label="Nome"
+                value={form.name}
+                size="small"
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                sx={stackedField}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <TextField
+                label="Login"
+                value={form.login}
+                size="small"
+                fullWidth
+                disabled={editing && canManageAccess(form.login)}
+                InputLabelProps={{ shrink: true }}
+                onChange={(event) => setForm({ ...form, login: event.target.value })}
+                sx={stackedField}
+              />
+            </Grid>
+            <Grid item xs={6}>
               <PasswordField
-                label={editing ? 'Nova senha' : 'Senha'}
+                label="Senha"
                 value={form.password}
                 autoComplete="new-password"
                 show={showPassword}
+                sx={stackedField}
                 onToggle={() => setShowPassword((current) => !current)}
                 onChange={(password) => setForm({ ...form, password })}
                 {...(editing ? { helperText: 'Em branco mantém a senha atual.' } : {})}
               />
-            </Box>
-            <TextField
-              label="Confirmar senha"
-              type={showPassword ? 'text' : 'password'}
-              value={form.confirm}
-              autoComplete="new-password"
-              onChange={(event) => setForm({ ...form, confirm: event.target.value })}
-              sx={{ flex: 1, minWidth: 200 }}
-            />
-          </Box>
-          <Button type="submit" variant="contained">
-            {editing ? 'Salvar' : 'Adicionar'}
-          </Button>
-          {editing && (
-            <Button
-              onClick={() => {
-                setForm(EMPTY_FORM);
-                setLocalError(null);
-                viewModel.dismissError();
-              }}
-            >
-              Cancelar
+            </Grid>
+            <Grid item xs={6}>
+              <PasswordField
+                label="Confirmar senha"
+                value={form.confirm}
+                autoComplete="new-password"
+                show={showPassword}
+                error={confirmInvalid}
+                sx={stackedField}
+                onToggle={() => setShowPassword((current) => !current)}
+                onChange={(confirm) => setForm({ ...form, confirm })}
+              />
+            </Grid>
+          </Grid>
+          <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+            <Button type="submit" variant="contained">
+              {editing ? 'Salvar' : 'Adicionar'}
             </Button>
-          )}
+            {editing && (
+              <Button type="button" variant="outlined" onClick={cancel}>
+                Cancelar
+              </Button>
+            )}
+          </Stack>
         </Box>
       </SurfaceCard>
 
@@ -179,30 +232,85 @@ export function UsersPage({ viewModel }: UsersPageProps): JSX.Element {
             </TableRow>
           </TableHead>
           <TableBody>
-            {accounts.map((account) => (
-              <TableRow key={account.id} hover selected={account.id === form.id}>
-                <TableCell>{account.name}</TableCell>
-                <TableCell>{account.login}</TableCell>
-                <TableCell>{roleLabel(account.role)}</TableCell>
-                <TableCell align="right">
-                  <IconButton
-                    size="small"
-                    aria-label={`Editar ${account.login}`}
-                    onClick={() => edit(account)}
-                  >
-                    <EditIcon fontSize="small" />
-                  </IconButton>
-                  <IconButton
-                    size="small"
-                    aria-label={`Remover ${account.login}`}
-                    disabled={account.id === sessionId || canManageAccess(account.login)}
-                    onClick={() => void viewModel.remove(account.id)}
-                  >
-                    <DeleteOutlineIcon fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
+            {accounts.map((account) => {
+              const editingRow = account.id === form.id;
+              const removeLocked = account.id === sessionId || canManageAccess(account.login);
+              const administrator = account.role === 'administrador';
+              return (
+                <TableRow
+                  key={account.id}
+                  hover
+                  selected={editingRow}
+                  {...(editingRow
+                    ? {
+                        sx: {
+                          bgcolor: 'primary.light',
+                          '&.Mui-selected': { bgcolor: 'primary.light' },
+                          '&.Mui-selected:hover': { bgcolor: 'primary.light' },
+                        },
+                      }
+                    : {})}
+                >
+                  <TableCell>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Avatar
+                        sx={(theme) => ({
+                          width: theme.spacing(4),
+                          height: theme.spacing(4),
+                          bgcolor: 'primary.light',
+                          color: 'primary.dark',
+                          fontSize: typography.scale.caption.fontSize,
+                          fontWeight: typography.scale.bodyStrong.fontWeight,
+                        })}
+                      >
+                        {initials(account.name)}
+                      </Avatar>
+                      {account.name}
+                    </Box>
+                  </TableCell>
+                  <TableCell>{account.login}</TableCell>
+                  <TableCell>
+                    <StatusBadge
+                      tone={administrator ? 'info' : 'neutral'}
+                      label={roleLabel(account.role)}
+                      icon={
+                        administrator ? (
+                          <ShieldOutlinedIcon fontSize="small" />
+                        ) : (
+                          <PersonOutlineIcon fontSize="small" />
+                        )
+                      }
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                      <IconButton
+                        size="small"
+                        aria-label={`Editar ${account.login}`}
+                        onClick={() => edit(account)}
+                        sx={(theme) => ({ borderRadius: `${theme.nexora.radius.pill}px` })}
+                      >
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        aria-label={`Remover ${account.login}`}
+                        disabled={removeLocked}
+                        title={
+                          canManageAccess(account.login)
+                            ? 'Conta de administração não pode ser removida'
+                            : undefined
+                        }
+                        onClick={() => void viewModel.remove(account.id)}
+                        sx={(theme) => ({ borderRadius: `${theme.nexora.radius.pill}px` })}
+                      >
+                        <DeleteOutlineIcon fontSize="small" />
+                      </IconButton>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </SurfaceCard>

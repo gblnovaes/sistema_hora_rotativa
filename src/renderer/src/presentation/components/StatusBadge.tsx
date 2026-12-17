@@ -21,6 +21,8 @@ const ICON: Record<StatusTone, ReactNode> = {
 interface StatusBadgeProps {
   readonly tone: StatusTone;
   readonly label: string;
+  /** Substitui o ícone do tom quando a permissão pede um símbolo próprio. */
+  readonly icon?: ReactNode;
 }
 
 function toneColors(
@@ -38,7 +40,7 @@ function toneColors(
 }
 
 /** Estado sempre com ícone e palavra, nunca só com cor. */
-export function StatusBadge({ tone, label }: StatusBadgeProps): JSX.Element {
+export function StatusBadge({ tone, label, icon }: StatusBadgeProps): JSX.Element {
   return (
     <Box
       component="span"
@@ -59,7 +61,7 @@ export function StatusBadge({ tone, label }: StatusBadgeProps): JSX.Element {
         };
       }}
     >
-      {ICON[tone]}
+      {icon ?? ICON[tone]}
       {label}
     </Box>
   );

@@ -1,4 +1,5 @@
 import { IconButton, InputAdornment, TextField } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material/styles';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
@@ -10,6 +11,8 @@ interface PasswordFieldProps {
   readonly onToggle: () => void;
   readonly onChange: (value: string) => void;
   readonly helperText?: string;
+  readonly error?: boolean;
+  readonly sx?: SxProps<Theme>;
 }
 
 export function PasswordField({
@@ -20,6 +23,8 @@ export function PasswordField({
   onToggle,
   onChange,
   helperText,
+  error = false,
+  sx,
 }: PasswordFieldProps): JSX.Element {
   return (
     <TextField
@@ -29,7 +34,11 @@ export function PasswordField({
       autoComplete={autoComplete}
       onChange={(event) => onChange(event.target.value)}
       helperText={helperText}
+      error={error}
+      size="small"
       fullWidth
+      InputLabelProps={{ shrink: true }}
+      {...(sx !== undefined ? { sx } : {})}
       InputProps={{
         endAdornment: (
           <InputAdornment position="end">
