@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 const alias = {
@@ -10,11 +11,13 @@ const alias = {
 };
 
 export default defineConfig({
+  plugins: [react()],
   resolve: { alias },
   test: {
     globals: true,
     environment: 'node',
-    include: ['src/**/*.{test,spec}.ts'],
+    environmentMatchGlobs: [['src/renderer/**/*.test.tsx', 'jsdom']],
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
     passWithNoTests: true,
     coverage: {
       provider: 'v8',

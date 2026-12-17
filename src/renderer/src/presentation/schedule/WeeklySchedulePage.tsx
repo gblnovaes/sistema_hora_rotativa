@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import type { WeekDay } from '@domain/scheduling/WeekDay';
+import { RestBadge, type RestKind } from '@presentation/components/RestBadge';
 import { SectionHeader } from '@presentation/components/SectionHeader';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { LocalStorageEmployeeDirectory } from '@presentation/employees/LocalStorageEmployeeDirectory';
@@ -38,11 +39,10 @@ import {
 import type { ScheduleWeekView } from './scheduleGateway';
 import { PeriodOverview } from './PeriodOverview';
 import { savedAtLabel, weekRangeLabel, weekTabLabel } from './weekLabels';
-import { assignmentKind, assignmentLegend, assignmentMeta } from './scheduleLabels';
 import { visibleScheduleRows } from './visibleSchedule';
 import { WeekGrid } from './WeekGrid';
 
-const LEGEND = assignmentLegend();
+const LEGEND: readonly RestKind[] = ['work', 'restFixed', 'restRotating', 'vacation', 'inss'];
 
 export function WeeklySchedulePage(): JSX.Element {
   const viewModel = useMemo(
@@ -170,25 +170,9 @@ export function WeeklySchedulePage(): JSX.Element {
         )}
 
         <Stack direction="row" spacing={1} sx={{ mb: 2 }} aria-label="Legenda da escala">
-          {LEGEND.map((item) => {
-            const kind = assignmentKind(item.assignment);
-            return (
-              <Box
-                key={item.assignment}
-                sx={(theme) => ({
-                  px: 1.25,
-                  py: 0.5,
-                  borderRadius: `${theme.nexora.radius.xs}px`,
-                  fontSize: theme.typography.pxToRem(12),
-                  fontWeight: 600,
-                  bgcolor: theme.palette.domain[kind].bg,
-                  color: theme.palette.domain[kind].fg,
-                })}
-              >
-                {assignmentMeta(item.assignment).label}
-              </Box>
-            );
-          })}
+          {LEGEND.map((kind) => (
+            <RestBadge key={kind} kind={kind} />
+          ))}
         </Stack>
 
         {notice !== null && (

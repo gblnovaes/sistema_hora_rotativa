@@ -20,6 +20,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { hasSchedulePolicy, isKnownUnit, policyOf, Unit } from '@domain/scheduling/Unit';
+import { StatusBadge } from '@presentation/components/StatusBadge';
 import { SurfaceCard } from '@presentation/components/SurfaceCard';
 import { SectionHeader } from '@presentation/components/SectionHeader';
 import { unitName } from '@presentation/schedule/scheduleLabels';
@@ -270,9 +271,18 @@ export function EmployeesPage(): JSX.Element {
                     <TableCell>{unitLabels(employee, catalog)}</TableCell>
                     <TableCell>{departmentOf(employee)}</TableCell>
                     <TableCell>
-                      {unitsOf(employee).length > 1
-                        ? `${labelOf(employee.unit, catalog)} · ${restSummary(employee.unit)}`
-                        : restSummary(employee.unit)}
+                      <StatusBadge
+                        tone={
+                          restSummary(employee.unit) === 'Regra ainda não definida'
+                            ? 'warning'
+                            : 'info'
+                        }
+                        label={
+                          unitsOf(employee).length > 1
+                            ? `${labelOf(employee.unit, catalog)} · ${restSummary(employee.unit)}`
+                            : restSummary(employee.unit)
+                        }
+                      />
                     </TableCell>
                     <TableCell align="right">
                       <IconButton size="small" aria-label="Editar" onClick={() => edit(employee)}>

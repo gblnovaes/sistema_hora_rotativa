@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from '@mui/material';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import { StatusBadge } from '@presentation/components/StatusBadge';
 import type { PendingItem } from './dashboardViewData';
 
 interface PendingPanelProps {
@@ -11,27 +11,14 @@ export function PendingPanel({ items }: PendingPanelProps): JSX.Element {
   return (
     <Stack spacing={1.5}>
       {items.map((item) => (
-        <Box key={item.title} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: (theme) => `${theme.nexora.radius.sm}px`,
-              display: 'grid',
-              placeItems: 'center',
-              bgcolor: 'surface.sunken',
-              color: 'warning.main',
-              flexShrink: 0,
-            }}
-          >
-            <WarningAmberIcon sx={{ fontSize: 18 }} />
-          </Box>
-          <Box>
-            <Typography sx={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>
-              {item.title}
-            </Typography>
-            <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>{item.when}</Typography>
-          </Box>
+        <Box
+          key={item.title}
+          sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5 }}
+        >
+          <StatusBadge tone="warning" label={item.title} />
+          <Typography variant="body2" color="text.secondary">
+            {item.when}
+          </Typography>
         </Box>
       ))}
     </Stack>
